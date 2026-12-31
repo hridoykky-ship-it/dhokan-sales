@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অর্ডার করুন</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fb;--card:#fff;--fg:#17202e;--mute:#667085;--line:#e4e7ee;--accent:#0f766e;--on:#fff;--due:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#182032;--fg:#eef2f8;--mute:#9aa6bb;--line:#2a3550;--accent:#2dd4bf;--on:#04201c;--due:#fb7185}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif;padding:16px}
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;text-align:center;color:var(--accent)}h2{margin:0 0 6px;font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+input,select,textarea,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.row span{flex:1;min-width:0;overflow-wrap:anywhere}.row button{width:42px}
+.primary,[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stack{display:flex;flex-direction:column;gap:14px}
+#msg{color:var(--due);text-align:center;margin:0;font-weight:700}
+.big{font-size:52px;font-weight:700;text-align:center;color:var(--accent)}
+</style></head><body>
+<main>
+<h1 id="shop">মেনু</h1>
+<small id="info" style="text-align:center;color:var(--mute)"></small>
+<p id="msg" role="status">লোড হচ্ছে…</p>
+<div id="done" class="card" hidden><h2>অর্ডার পাঠানো হয়েছে</h2><div>আপনার অর্ডার নম্বর</div><div class="big" id="doneNo"></div><div id="doneText"></div></div>
+<form id="f" hidden>
+<div class="stack">
+<section class="card" id="menu"></section>
+<section class="card"><h2>আপনার অর্ডার</h2><div id="cart"></div><b id="sum"></b></section>
+<section class="card">
+  <div class="two"><button type="button" id="tDel">ডেলিভারি</button><button type="button" id="tDine">দোকানে বসে</button></div>
+  <label>আপনার নাম<input id="name" maxlength="60" required autocomplete="name"></label>
+  <label>মোবাইল নম্বর<input id="phone" inputmode="tel" maxlength="14" required autocomplete="tel" placeholder="01XXXXXXXXX"></label>
+  <label id="areaRow">এলাকা<select id="area"></select></label>
+  <label id="addrRow">পুরো ঠিকানা (বাসা, রোড)<textarea id="address" rows="2" maxlength="200"></textarea></label>
+  <label id="tableRow">টেবিল নম্বর<input id="table" maxlength="10"></label>
+  <label>বিশেষ অনুরোধ (না দিলেও চলবে)<input id="note" maxlength="200" placeholder="যেমন: ঝাল কম"></label>
+</section>
+<section class="card"><h2>পেমেন্ট</h2>
+  <label id="payRow">কিভাবে দেবেন<select id="pay"><option value="counter">কাউন্টারে</option><option value="bkash">bKash</option></select></label>
+  <div id="bkBox"><div id="bkText"></div><label>TrxID<input id="trx" maxlength="30" autocapitalize="characters"></label></div>
+</section>
+<b id="msg2" role="alert" style="color:var(--due);text-align:center"></b>
+<button class="primary" id="send">অর্ডার পাঠান</button>
+</div>
+</form>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+firebase.initializeApp({apiKey:"AIzaSyBaOtAG4U9K64VtcCXlzH9Bf2IVIm8OpLc",authDomain:"dhokan-sales.firebaseapp.com",projectId:"dhokan-sales",appId:"1:681221727457:web:a1147148bd0d4d54fd83a0"},"customer");
+const fs=firebase.app("customer").firestore();
+const sid=new URLSearchParams(location.search).get("s");
+let shop=null,type="delivery",cart=new Map(),busy=false;
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const say=t=>{$("msg").textContent=$("msg2").textContent=t||""};
+const dhaka=()=>new Date(Date.now()+6*3600000);
+const isOpen=()=>{const h=dhaka().getUTCHours();return h>=shop.open&&h<shop.close};
+const clock=h=>(h%12||12)+":00 "+(h<12||h===24?"AM":"PM");
+const digits=s=>s.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[\s-]/g,"").replace(/^\+?88/,"");
+const sub=()=>[...cart.values()].reduce((a,l)=>a+l.qty*l.price,0);
+const fee=()=>type==="delivery"?shop.charge:0;
+function step(name,price,n){const k=name+"|"+price,l=cart.get(k)||{item:name,price,qty:0};l.qty+=n;if(l.qty>0)cart.set(k,l);else cart.delete(k);say("");draw()}
+function line(name,price){
+  const row=el("div",null,"row"),q=cart.get(name+"|"+price);row.append(el("span",name+" · "+price+" TK"));
+  if(q){const m=el("button","−");m.type="button";m.onclick=()=>step(name,price,-1);row.append(m,el("b",q.qty))}
+  const p=el("button","+");p.type="button";p.setAttribute("aria-label",name+" যোগ করুন");p.onclick=()=>step(name,price,1);row.append(p);return row;
+}
+function draw(){
+  $("shop").textContent=shop.name;document.title=shop.name;
+  $("info").textContent=[shop.address,shop.phone,"অর্ডার: "+clock(shop.open)+" – "+clock(shop.close)].filter(Boolean).join(" · ");
+  $("menu").replaceChildren(...shop.menu.flatMap(c=>[el("h2",c.n),...c.i.map(o=>line(o.n,o.p))]));
+  $("cart").replaceChildren(...(cart.size?[...cart.values()].map(l=>line(l.item,l.price)):[el("span","মেনু থেকে + চাপুন")]));
+  $("sum").textContent="খাবার "+sub()+" TK"+(fee()?" + ডেলিভারি "+fee():"")+" = মোট "+(sub()+fee())+" TK";
+  const del=type==="delivery";
+  $("tDel").setAttribute("aria-pressed",del);$("tDine").setAttribute("aria-pressed",!del);
+  $("areaRow").hidden=$("addrRow").hidden=!del;$("tableRow").hidden=del;$("payRow").hidden=del;
+  const bk=del||$("pay").value==="bkash";$("bkBox").hidden=!bk;
+  $("bkText").textContent=shop.bkash?"bKash অ্যাপে Payment অপশনে "+shop.bkash+" নম্বরে "+(sub()+fee())+" TK দিন, তারপর TrxID লিখুন।":"এই দোকানে bKash এখনো চালু হয়নি।";
+  $("send").disabled=busy||!isOpen()||(bk&&!shop.bkash);
+  if(!isOpen())say("এখন অর্ডার নেওয়া বন্ধ। "+clock(shop.open)+" থেকে "+clock(shop.close)+" এর মধ্যে আসুন।");
+}
+$("tDel").onclick=()=>{type="delivery";say("");draw()};$("tDine").onclick=()=>{type="dine";say("");draw()};
+$("pay").onchange=draw;
+$("f").onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const del=type==="delivery",pay=del?"bkash":$("pay").value,phone=digits($("phone").value),trx=pay==="bkash"?$("trx").value.trim().toUpperCase():"";
+  const o={status:"new",type,name:$("name").value.trim(),phone,area:del?$("area").value:"",address:del?$("address").value.trim():"",table:del?"":$("table").value.trim(),note:$("note").value.trim(),lines:[...cart.values()],sub:sub(),fee:fee(),total:sub()+fee(),pay,trx};
+  const bad=!cart.size?"আগে খাবার বাছুন।":!o.name?"নাম লিখুন।":!/^01\d{9}$/.test(phone)?"১১ সংখ্যার মোবাইল নম্বর লিখুন।":del&&o.sub<shop.min?"ডেলিভারিতে কমপক্ষে "+shop.min+" TK-র খাবার নিতে হবে।":del&&!o.area?"এলাকা বাছুন।":del&&!o.address?"ঠিকানা লিখুন।":!del&&!o.table?"টেবিল নম্বর লিখুন।":pay==="bkash"&&!/^[A-Z0-9]{8,30}$/.test(trx)?"bKash-এর TrxID ঠিকমতো লিখুন।":"";
+  if(bad){say(bad);return}
+  busy=true;draw();say("পাঠানো হচ্ছে…");
+  try{
+    const day=dhaka().toISOString().slice(0,10),counter=fs.doc("public/"+sid+"/days/"+day),ref=fs.collection("shops/"+sid+"/online").doc();
+    const no=await fs.runTransaction(async tx=>{const c=await tx.get(counter),n=c.exists?c.data().n+1:1;tx.set(counter,{n});tx.set(ref,{...o,no:n,day,ts:firebase.firestore.FieldValue.serverTimestamp()});return n});
+    $("f").hidden=true;$("done").hidden=false;$("doneNo").textContent="#"+no;say("");
+    $("doneText").textContent="মোট "+o.total+" TK। দোকান থেকে "+phone+" নম্বরে যোগাযোগ করবে।"+(shop.phone?" দোকান: "+shop.phone:"")+" নম্বরটা লিখে রাখুন বা স্ক্রিনশট নিন।";
+  }catch(x){busy=false;draw();say("অর্ডার পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা দোকানে ফোন করুন।"+(x&&x.code?" ("+x.code+")":""))}
+};
+if(!sid)say("লিংকটা ঠিক নেই। দোকান থেকে সঠিক লিংক নিন।");
+else fs.doc("public/"+sid).onSnapshot(d=>{
+  if(!d.exists){if(!d.metadata.fromCache)say("এই দোকানে অনলাইন অর্ডার এখনো চালু হয়নি।");return}
+  shop=d.data();say("");$("f").hidden=!$("done").hidden;
+  const a=$("area").value;$("area").replaceChildren(...shop.areas.map(x=>el("option",x)));if(shop.areas.includes(a))$("area").value=a;
+  draw();
+},()=>say("মেনু আনা যায়নি। পরে আবার চেষ্টা করুন।"));
+</script></body></html>

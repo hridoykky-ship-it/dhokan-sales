@@ -148,7 +148,16 @@ body{margin:0}
     <label>দোকানের নাম<input id="sName" maxlength="60"></label>
     <label>ঠিকানা<input id="sAddr" maxlength="100"></label>
     <label>ফোন<input id="sPhone" maxlength="30"></label>
+    <b>অনলাইন অর্ডার</b>
+    <label>bKash Merchant নম্বর<input id="oBk" inputmode="numeric" maxlength="14"></label>
+    <label>ডেলিভারি এলাকা (প্রতি লাইনে একটা)<textarea id="oAreas" rows="6"></textarea></label>
+    <label>ডেলিভারি চার্জ<input id="oFee" inputmode="decimal"></label>
+    <label>ডেলিভারিতে সর্বনিম্ন খাবারের দাম<input id="oMin" inputmode="decimal"></label>
+    <label>অর্ডার শুরু (0–23 ঘণ্টা)<input id="oOpen" inputmode="numeric"></label>
+    <label>অর্ডার বন্ধ (1–24 ঘণ্টা)<input id="oClose" inputmode="numeric"></label>
     <button type="button" id="sSave" class="primary">সেভ</button>
+    <label>কাস্টমারের অর্ডার লিংক<input id="oLink" readonly></label>
+    <button type="button" id="oShare">লিংক কপি / শেয়ার</button>
     <label>কর্মচারীর email<input id="mEmail" type="email"></label>
     <button type="button" id="mAdd">কর্মচারী যোগ করুন</button>
     <ul id="mList"></ul>
@@ -189,6 +198,7 @@ body{margin:0}
 </div>
 <label><span data-t="collectBy"></span><select id="cm"><option value="cash">Cash</option><option value="bkash">bKash</option><option value="nagad">Nagad</option></select></label>
 <section id="cust" class="card" hidden></section>
+<section class="card" id="webBox" hidden><h2>আজকের অনলাইন অর্ডার</h2><ul id="webList"></ul></section>
 <ul id="list"></ul>
 <section class="card" aria-labelledby="npH"><h2 id="npH"></h2><table><thead><tr><th data-t="item"></th><th data-t="qty"></th><th data-t="tk"></th></tr></thead><tbody id="npBody"></tbody><tfoot id="npFoot"></tfoot></table></section>
 <section class="card" aria-labelledby="pdH"><h2 id="pdH"></h2><table><thead><tr><th data-t="item"></th><th data-t="qty"></th><th data-t="tk"></th></tr></thead><tbody id="pdBody"></tbody><tfoot id="pdFoot"></tfoot></table></section>
@@ -575,7 +585,7 @@ function change(fn){
   if(!ready())return false;
   const m=current();fn(m);menuDoc=m;pending++;chips();
   const body=JSON.parse(JSON.stringify({cats:m}));
-  queue=queue.then(()=>db.doc("menu/main").set(body)).catch(fail).then(()=>{pending--});
+  publish();queue=queue.then(()=>db.doc("menu/main").set(body)).catch(fail).then(()=>{pending--});
   return true;
 }
 function addItem(){
@@ -774,15 +784,18 @@ async function enter(u){
   isOwner=sid===u.uid;db=shopDb(sid);
   $("gate").hidden=true;$("app").hidden=false;$("shopSet").hidden=!isOwner;$("save").disabled=false;
   timer=setTimeout(()=>say("slow"),10000);
-  fs.doc("shops/"+sid).onSnapshot(d=>{if(!d.exists)return;shop=d.data();document.querySelector("#app h1").textContent=shop.name;
-    if(!$("shopSet").contains(document.activeElement)){$("sName").value=shop.name;$("sAddr").value=shop.address||"";$("sPhone").value=shop.phone||""}},fail);
+  fs.doc("shops/"+sid).onSnapshot(d=>{if(!d.exists)return;shop=d.data();document.querySelector("#app h1").textContent=shop.name;publish();
+    if(!$("shopSet").contains(document.activeElement)){$("sName").value=shop.name;$("sAddr").value=shop.address||"";$("sPhone").value=shop.phone||"";
+      $("oBk").value=shop.bkash||"";$("oAreas").value=(shop.areas||[]).join("\n");$("oFee").value=shop.charge??30;$("oMin").value=shop.min??50;$("oOpen").value=shop.open??9;$("oClose").value=shop.close??22}},fail);
+  $("oLink").value=new URL("order.html?s="+sid,location.href).href;
+  db.collection("online").where("day","==",today()).onSnapshot(q=>drawWeb(rows(q)),fail);
   watchDay();
   db.collection("sales").where("paid","==",false).limit(1000).onSnapshot(q=>{dueRows=rows(q);render()},fail);
   db.collection("items").limit(500).onSnapshot(q=>{items=rows(q);if(!q.metadata.fromCache)itemsReady=true;chips()},fail);
   db.doc("menu/main").onSnapshot(d=>{
     if(pending)return;
     if(d.exists){menuDoc=d.data().cats;menuReady=true}else if(!d.metadata.fromCache){menuReady=true}
-    chips();
+    chips();publish();
   },fail);
   if(isOwner)fs.collection("shops/"+sid+"/members").onSnapshot(q=>{
     $("mList").replaceChildren(...q.docs.map(d=>{const li=el("li",null,"xrow");
@@ -795,7 +808,26 @@ auth.onAuthStateChanged(u=>{
 });
 
 /* owner: shop details and staff */
-$("sSave").onclick=()=>{const name=$("sName").value.trim();if(!name)return;fs.doc("shops/"+sid).set({name,address:$("sAddr").value.trim(),phone:$("sPhone").value.trim()}).then(()=>alert("সেভ হয়েছে")).catch(e=>alert(why(e)))};
+$("sSave").onclick=()=>{const name=$("sName").value.trim();if(!name)return;
+  const areas=[...new Set($("oAreas").value.split(/[\n,]/).map(a=>a.trim()).filter(Boolean))].slice(0,50),charge=num($("oFee").value),min=num($("oMin").value),open=num($("oOpen").value),close=num($("oClose").value),bkash=$("oBk").value.trim();
+  if(!(charge>=0)||!(min>=0)||!Number.isInteger(open)||!Number.isInteger(close)||open<0||close>24||open>=close){alert("চার্জ, সর্বনিম্ন দাম আর সময় ঠিকমতো লিখুন।");return}
+  shop={name,address:$("sAddr").value.trim(),phone:$("sPhone").value.trim(),bkash,areas,charge,min,open,close};
+  fs.doc("shops/"+sid).set(shop).then(()=>{publish();alert("সেভ হয়েছে")}).catch(e=>alert(why(e)))};
+$("oShare").onclick=async()=>{const url=$("oLink").value;try{if(navigator.share)await navigator.share({title:shop.name,url});else{await navigator.clipboard.writeText(url);alert("লিংক কপি হয়েছে")}}catch(e){}};
+/* the public copy customers see: shop details and menu only, never sales */
+function publish(){
+  if(!isOwner||!menuReady||!(menuDoc||itemsReady)||shop.charge===undefined)return;
+  const menu=current().map(c=>({n:label(c),i:c.i.map(o=>({n:o.n,p:o.p}))})).filter(c=>c.i.length);
+  fs.doc("public/"+sid).set({name:shop.name,phone:shop.phone||"",address:shop.address||"",bkash:shop.bkash||"",areas:shop.areas||[],charge:shop.charge,min:shop.min,open:shop.open,close:shop.close,menu}).catch(fail);
+}
+function drawWeb(list){
+  $("webBox").hidden=!list.length;
+  $("webList").replaceChildren(...list.sort((a,b)=>b.no-a.no).map(o=>{const li=el("li");
+    li.append(el("b","#"+o.no+" · "+o.name+" · "+o.phone),el("div",o.type==="delivery"?"ডেলিভারি: "+o.area+", "+o.address:"দোকানে, টেবিল "+o.table));
+    o.lines.forEach(l=>li.append(el("div",l.qty+" × "+l.item+" | "+r(l.qty*l.price)+" TK")));
+    li.append(el("div","মোট "+o.total+" TK"+(o.fee?" (চার্জ "+o.fee+")":"")+" · "+(o.pay==="bkash"?"bKash TrxID: "+o.trx:"কাউন্টারে দেবে")));
+    if(o.note)li.append(el("small","অনুরোধ: "+o.note));return li}));
+}
 $("mAdd").onclick=()=>{const m=$("mEmail").value.trim().toLowerCase();if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(m)){alert("Email ঠিকমতো লিখুন।");return}
   const b=fs.batch();b.set(fs.doc("shops/"+sid+"/members/"+m),{ts:Date.now()});b.set(fs.doc("invites/"+m),{shop:sid});
   b.commit().then(()=>{$("mEmail").value=""}).catch(()=>alert("যোগ করা গেল না। এই email হয়তো অন্য দোকানে যুক্ত আছে।"))};
