@@ -24,7 +24,7 @@ label{display:flex;flex-direction:column;font-size:14px;color:var(--mute)}
 <h1 id="shop">মেনু</h1>
 <small id="info" style="text-align:center;color:var(--mute)"></small>
 <p id="msg" role="status">লোড হচ্ছে…</p>
-<div id="done" class="card" hidden><h2>অর্ডার পাঠানো হয়েছে</h2><div>আপনার অর্ডার নম্বর</div><div class="big" id="doneNo"></div><div id="doneText"></div></div>
+<div id="done" class="card" hidden role="status"><h2 id="doneH">অর্ডার পাঠানো হয়েছে</h2><div>আপনার অর্ডার নম্বর</div><div class="big" id="doneNo"></div><b id="doneState"></b><div id="doneText"></div><button type="button" id="again">আরেকটা অর্ডার দিন</button></div>
 <form id="f" hidden>
 <div class="stack">
 <section class="card" id="menu"></section>
@@ -63,6 +63,24 @@ const clock=h=>(h%12||12)+":00 "+(h<12||h===24?"AM":"PM");
 const digits=s=>s.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[\s-]/g,"").replace(/^\+?88/,"");
 const sub=()=>[...cart.values()].reduce((a,l)=>a+l.qty*l.price,0);
 const fee=()=>type==="delivery"?shop.charge:0;
+const store="order_"+sid,at=ms=>new Date(ms+6*3600000),time=ms=>{const d=at(ms),h=d.getUTCHours();return (h%12||12)+":"+String(d.getUTCMinutes()).padStart(2,"0")+" "+(h<12?"AM":"PM")};
+let order=null,stop=null;
+function status(){
+  if(!order)return;const call=shop&&shop.phone?" দোকান: "+shop.phone:"";
+  $("doneH").textContent=order.status==="accepted"?"✅ অর্ডার গ্রহণ হয়েছে":order.status==="rejected"?"✖ অর্ডার বাতিল হয়েছে":"⏳ অর্ডার পাঠানো হয়েছে";
+  $("doneNo").textContent="#"+order.no;
+  $("doneState").textContent=order.status==="accepted"?"প্রস্তুত হতে আনুমানিক "+order.eta+" মিনিট"+(order.decidedAt?" ("+time(order.decidedAt+order.eta*60000)+" নাগাদ)":"")+(order.type==="delivery"?", তারপর ডেলিভারি":""):order.status==="rejected"?"কারণ: "+order.reason:"দোকান এখনো দেখেনি। একটু অপেক্ষা করুন।";
+  $("doneText").textContent="মোট "+order.total+" TK।"+(order.status==="rejected"&&order.pay==="bkash"?" টাকা পাঠিয়ে থাকলে ফেরতের জন্য দোকানে যোগাযোগ করুন।":"")+call+(order.status==="new"?" এই পেজ খোলা রাখুন, অথবা এই ফোনেই লিংকটা আবার খুলুন।":"");
+}
+function track(id){
+  $("f").hidden=true;$("done").hidden=false;
+  stop=fs.doc("shops/"+sid+"/online/"+id).onSnapshot(d=>{
+    if(!d.exists){if(!d.metadata.fromCache)forget();return}
+    order=d.data();status();
+  },()=>{$("doneState").textContent="অবস্থা আনা যাচ্ছে না। ইন্টারনেট দেখে পেজটা আবার খুলুন।"});
+}
+function forget(){try{localStorage.removeItem(store)}catch(e){}if(stop)stop();stop=order=null;busy=false;cart.clear();$("trx").value="";$("note").value="";$("done").hidden=true;$("f").hidden=!shop;if(shop)draw()}
+$("again").onclick=forget;
 function step(name,price,n){const k=name+"|"+price,l=cart.get(k)||{item:name,price,qty:0};l.qty+=n;if(l.qty>0)cart.set(k,l);else cart.delete(k);say("");draw()}
 function line(name,price){
   const row=el("div",null,"row"),q=cart.get(name+"|"+price);row.append(el("span",name+" · "+price+" TK"));
@@ -95,14 +113,15 @@ $("f").onsubmit=async e=>{
   try{
     const day=dhaka().toISOString().slice(0,10),counter=fs.doc("public/"+sid+"/days/"+day),ref=fs.collection("shops/"+sid+"/online").doc();
     const no=await fs.runTransaction(async tx=>{const c=await tx.get(counter),n=c.exists?c.data().n+1:1;tx.set(counter,{n});tx.set(ref,{...o,no:n,day,ts:firebase.firestore.FieldValue.serverTimestamp()});return n});
-    $("f").hidden=true;$("done").hidden=false;$("doneNo").textContent="#"+no;say("");
-    $("doneText").textContent="মোট "+o.total+" TK। দোকান থেকে "+phone+" নম্বরে যোগাযোগ করবে।"+(shop.phone?" দোকান: "+shop.phone:"")+" নম্বরটা লিখে রাখুন বা স্ক্রিনশট নিন।";
+    say("");order={...o,no};status();track(ref.id);
+    try{localStorage.setItem(store,JSON.stringify({id:ref.id,day}))}catch(e){}
   }catch(x){busy=false;draw();say("অর্ডার পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা দোকানে ফোন করুন।"+(x&&x.code?" ("+x.code+")":""))}
 };
+if(sid){let s=null;try{s=JSON.parse(localStorage.getItem(store))}catch(e){}if(s&&s.day===dhaka().toISOString().slice(0,10))track(s.id)}
 if(!sid)say("লিংকটা ঠিক নেই। দোকান থেকে সঠিক লিংক নিন।");
 else fs.doc("public/"+sid).onSnapshot(d=>{
   if(!d.exists){if(!d.metadata.fromCache)say("এই দোকানে অনলাইন অর্ডার এখনো চালু হয়নি।");return}
-  shop=d.data();say("");$("f").hidden=!$("done").hidden;
+  shop=d.data();say("");$("f").hidden=!$("done").hidden;status();
   const a=$("area").value;$("area").replaceChildren(...shop.areas.map(x=>el("option",x)));if(shop.areas.includes(a))$("area").value=a;
   draw();
 },()=>say("মেনু আনা যায়নি। পরে আবার চেষ্টা করুন।"));
