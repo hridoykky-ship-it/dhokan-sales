@@ -107,11 +107,13 @@ body{margin:0}
 <h1>Dhokan Sales</h1>
 <p id="gMsg" role="status" class="np"></p>
 <form id="loginBox" class="card" hidden>
+<h2 id="gTitle">লগইন</h2>
 <label>Email<input id="gEmail" type="email" autocomplete="username" required></label>
-<label>Password (কমপক্ষে ৬ অক্ষর)<input id="gPass" type="password" autocomplete="current-password" minlength="6" required></label>
-<button class="primary">লগইন</button>
+<label id="gPassRow">Password (কমপক্ষে ৬ অক্ষর)<input id="gPass" type="password" autocomplete="current-password" minlength="6" required></label>
+<button id="gGo" class="primary">লগইন</button>
 <button type="button" id="gSign">নতুন অ্যাকাউন্ট খুলুন</button>
 <button type="button" id="gReset">Password ভুলে গেছি</button>
+<button type="button" id="gBack" hidden>← লগইনে ফিরে যান</button>
 </form>
 <div id="shopBox" class="card" hidden>
 <b>কর্মচারী হলে</b>
@@ -726,9 +728,23 @@ const shopDb=id=>({collection:n=>live(fs.collection("shops/"+id+"/"+n)),doc:p=>{
 const gsay=t=>{$("gMsg").textContent=t||""};
 const why=e=>({"auth/invalid-credential":"Email বা password ভুল।","auth/invalid-login-credentials":"Email বা password ভুল।","auth/email-already-in-use":"এই email-এ অ্যাকাউন্ট আছে, লগইন করুন।","auth/weak-password":"Password কমপক্ষে ৬ অক্ষরের দিন।","auth/invalid-email":"Email ঠিকমতো লিখুন।","auth/network-request-failed":"ইন্টারনেট নেই।","permission-denied":"অনুমতি নেই। Firestore Rules বসানো হয়েছে কিনা দেখুন।"}[e&&e.code]||("সমস্যা হয়েছে: "+(e&&(e.code||e.message))));
 const creds=()=>[$("gEmail").value.trim(),$("gPass").value];
-$("loginBox").onsubmit=e=>{e.preventDefault();gsay("");auth.signInWithEmailAndPassword(...creds()).catch(x=>gsay(why(x)))};
-$("gSign").onclick=()=>{if(!$("loginBox").reportValidity())return;gsay("");auth.createUserWithEmailAndPassword(...creds()).catch(x=>gsay(why(x)))};
-$("gReset").onclick=()=>{const m=$("gEmail").value.trim();if(!m){gsay("আগে email লিখুন।");return}auth.sendPasswordResetEmail(m).then(()=>gsay("Password বদলানোর লিংক email-এ পাঠানো হয়েছে।")).catch(x=>gsay(why(x)))};
+let gMode="in";
+function setMode(m){
+  gMode=m;gsay("");
+  const t={in:["লগইন","লগইন"],up:["নতুন অ্যাকাউন্ট","অ্যাকাউন্ট খুলুন"],reset:["Password বদলান","email-এ লিংক পাঠান"]}[m];
+  $("gTitle").textContent=t[0];$("gGo").textContent=t[1];
+  $("gPassRow").hidden=m==="reset";$("gPass").disabled=m==="reset";$("gPass").value="";
+  $("gPass").autocomplete=m==="up"?"new-password":"current-password";
+  $("gSign").hidden=$("gReset").hidden=m!=="in";$("gBack").hidden=m==="in";
+}
+$("gSign").onclick=()=>setMode("up");$("gReset").onclick=()=>setMode("reset");$("gBack").onclick=()=>setMode("in");
+$("loginBox").onsubmit=async e=>{e.preventDefault();gsay("অপেক্ষা করুন…");$("gGo").disabled=true;
+  try{
+    if(gMode==="reset"){await auth.sendPasswordResetEmail($("gEmail").value.trim());setMode("in");gsay("এই email-এ অ্যাকাউন্ট থাকলে লিংক পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।")}
+    else{await auth[gMode==="up"?"createUserWithEmailAndPassword":"signInWithEmailAndPassword"](...creds());if($("gMsg").textContent==="অপেক্ষা করুন…")gsay("")}
+  }catch(x){gsay(why(x))}
+  $("gGo").disabled=false;
+};
 $("gVerify").onclick=()=>auth.currentUser.sendEmailVerification().then(()=>gsay("Email পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।")).catch(x=>gsay(why(x)));
 $("gAgain").onclick=async()=>{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);enter(auth.currentUser)};
 $("gCreate").onclick=()=>{const name=$("gShop").value.trim(),u=auth.currentUser;if(!name){gsay("দোকানের নাম লিখুন।");return}
