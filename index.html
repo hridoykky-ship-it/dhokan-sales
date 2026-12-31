@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dhokan Sales</title><meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap">
+<style>
+/* layout: entry form, day totals, then a ruled ledger of sales */
+:root{--bg:#f5f7fb;--card:#fff;--fg:#17202e;--mute:#667085;--line:#e4e7ee;--ok:#15803d;--due:#dc2626;--accent:#0f766e;--on:#fff;--font:"Hind Siliguri",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#182032;--fg:#eef2f8;--mute:#9aa6bb;--line:#2a3550;--ok:#4ade80;--due:#fb7185;--accent:#2dd4bf;--on:#04201c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#182032;--fg:#eef2f8;--mute:#9aa6bb;--line:#2a3550;--ok:#4ade80;--due:#fb7185;--accent:#2dd4bf;--on:#04201c;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:560px;margin:0 auto;padding-block:16px 40px;display:flex;flex-direction:column;gap:16px}
+.lang{display:flex;justify-content:flex-end;gap:6px}
+h1{font-size:26px;margin:0;text-align:center}
+form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);min-width:0}
+.wide{grid-column:1/-1}
+select,textarea,input,button{font:inherit;color:var(--fg);border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;min-width:0;width:100%}
+button{cursor:pointer;width:auto}
+:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.cats{margin-block:4px 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.items{max-height:230px;overflow-y:auto;padding:2px}
+#calc{font-weight:700;font-variant-numeric:tabular-nums}
+#save{width:100%;background:var(--fg);color:var(--bg);font-weight:700}
+#save:disabled{opacity:.5}
+.sum{display:grid;grid-template-columns:repeat(2,1fr);row-gap:8px;text-align:center;border-block:1px solid var(--line);padding-block:8px;font-variant-numeric:tabular-nums}
+.sum b{display:block;font-size:20px}
+.sum span{font-size:13px;color:var(--mute)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar input{width:auto;flex:1}
+[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+ul{list-style:none;margin:0;padding:0}
+li{border-bottom:1px solid var(--line);padding-block:10px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.acts button{padding:3px 12px}
+.np{color:var(--due)}.pd{color:var(--ok)}
+.acts .np[aria-pressed="true"]{background:var(--due);color:var(--bg)}
+.acts .pd[aria-pressed="true"]{background:var(--ok);color:var(--bg)}
+.del{margin-left:auto;color:var(--mute)}
+#msg{color:var(--due);margin:0;text-align:center}
+small{color:var(--mute)}
+h2{font-size:19px;margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 0 6px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tfoot td{font-weight:700}
+#toCart{width:100%;font-weight:700}
+#cart li{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-block:6px}
+#cart .nm{flex:1 1 120px;min-width:0}
+#cart button{padding:2px 11px}
+.ed{display:flex;gap:4px}
+.ed input:first-child{flex:1}
+.ed input+input{width:68px;flex:none}
+.ed button{flex:none;padding:6px 8px}
+.danger{color:var(--due)}
+.panel>details{flex:none}
+.panel>button{flex:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+#more>summary{list-style:none;cursor:pointer;font-size:24px;line-height:1;border:1px solid var(--line);border-radius:8px;padding:9px 16px}
+#more>summary::-webkit-details-marker{display:none}
+.panel{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;max-height:75vh;overflow-y:auto}
+.bulk{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.bulk textarea{resize:vertical}
+.panel summary{cursor:pointer;display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 14px;font-size:14px}
+#fullList{columns:2 150px;column-gap:8px;margin-top:8px;max-height:50vh;overflow-y:auto;font-size:13px}
+#fullList h3{font-size:14px;margin:4px 0 2px;color:var(--ok);break-after:avoid}
+#fullList button{display:flex;justify-content:space-between;gap:6px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:3px 2px;line-height:1.3;break-inside:avoid}
+#oAdd{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#oName{flex:2 1 140px;width:auto}
+#oPrice{flex:1 1 70px;width:auto}
+.pair{display:flex;gap:2px}
+.pair .x{color:var(--due)}
+#dl{width:100%;background:var(--fg);color:var(--bg);font-weight:700}
+#dlMsg{margin:0;text-align:center;color:var(--mute)}
+h1{color:var(--accent)}
+form,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px #0000000f}
+.card{padding:14px}
+input,select,textarea,button{border-radius:10px}
+[aria-pressed="true"],#save,#dl,.primary,#pDl{background:var(--accent);border-color:var(--accent);color:var(--on)}
+#toCart{color:var(--accent);border:1px dashed var(--accent)}
+:focus-visible{outline-color:var(--accent)}
+#list{display:flex;flex-direction:column;gap:10px}
+li.order{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+li.order>small:first-child{display:block}
+li.empty{color:var(--mute);list-style:none}
+.xrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.xrow input{flex:1 1 90px;width:auto}
+.xrow .nm{flex:1 1 120px;min-width:0}
+#pDl{width:100%;margin-top:10px}
+#xName{flex-basis:100%}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px}
+#fav{margin-block:6px 8px}
+#fav button{flex:1 1 130px;width:auto;font-weight:700;padding-block:12px}
+#aiOut{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+
+[hidden]{display:none!important}
+body{margin:0}
+#gate{max-width:420px;margin:0 auto;padding:32px 0;display:flex;flex-direction:column;gap:12px}
+#gate .card,.stack{display:flex;flex-direction:column;gap:10px}
+#gate button{width:100%}
+#printArea{display:none}
+@media print{body{background:#fff;padding:0;margin:0}body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea img{width:100%}}
+</style></head><body>
+<div id="gate">
+<h1>Dhokan Sales</h1>
+<p id="gMsg" role="status" class="np"></p>
+<form id="loginBox" class="card" hidden>
+<label>Email<input id="gEmail" type="email" autocomplete="username" required></label>
+<label>Password (কমপক্ষে ৬ অক্ষর)<input id="gPass" type="password" autocomplete="current-password" minlength="6" required></label>
+<button class="primary">লগইন</button>
+<button type="button" id="gSign">নতুন অ্যাকাউন্ট খুলুন</button>
+<button type="button" id="gReset">Password ভুলে গেছি</button>
+</form>
+<div id="shopBox" class="card" hidden>
+<b>কর্মচারী হলে</b>
+<small>মালিক আপনার এই email যোগ করলে, email-এ পাঠানো লিংকে চাপ দিয়ে তারপর "আবার দেখুন" চাপুন।</small>
+<button type="button" id="gVerify">যাচাইয়ের email পাঠান</button>
+<button type="button" id="gAgain" class="primary">আবার দেখুন</button>
+<b>দোকানের মালিক হলে</b>
+<label>দোকানের নাম<input id="gShop" maxlength="60"></label>
+<button type="button" id="gCreate">নতুন দোকান খুলুন</button>
+<button type="button" id="gOut">লগআউট</button>
+</div>
+</div>
+<div id="printArea"></div>
+<main id="app" hidden>
+<div class="top">
+<details id="more"><summary aria-label="Menu">⋮</summary><div class="panel">
+  <details class="wide" id="full"><summary data-t="fullMenu"></summary><div id="fullList"></div></details>
+  <details class="wide pill" id="bulk"><summary data-t="bulk"></summary><div class="bulk"><small data-t="bulkHelp"></small><input id="bName" maxlength="40" data-p="bNamePh"><textarea id="bText" rows="6" placeholder="Paratha 15&#10;Dim Vaji 25"></textarea><button type="button" id="bBtn" data-t="bulkAdd"></button><small id="bMsg" role="status"></small></div></details>
+  <details class="wide" id="edit"><summary data-t="edit"></summary><div id="edBody" class="bulk"></div></details>
+  <details class="wide pill"><summary>প্রিন্টার</summary><div class="stack">
+    <div id="prList" class="stack"></div>
+    <label>নাম<input id="prName" maxlength="30" placeholder="যেমন: কাউন্টার প্রিন্টার"></label>
+    <label>কাগজ<select id="prWidth"><option value="58">58mm</option><option value="80">80mm</option></select></label>
+    <label>সংযোগ<select id="prType">
+      <option value="bt">Bluetooth (সরাসরি)</option><option value="usb">USB (সরাসরি)</option>
+      <option value="system">ফোন/কম্পিউটারের Print (WiFi, USB)</option>
+      <option value="share">ছবি শেয়ার (প্রিন্টার অ্যাপ)</option><option value="pdf">PDF ডাউনলোড</option></select></label>
+    <button type="button" id="prAdd" class="primary">প্রিন্টার যোগ করুন</button>
+    <button type="button" id="prTest">টেস্ট প্রিন্ট</button>
+  </div></details>
+  <details class="wide pill" id="shopSet"><summary>দোকান ও কর্মচারী</summary><div class="stack">
+    <label>দোকানের নাম<input id="sName" maxlength="60"></label>
+    <label>ঠিকানা<input id="sAddr" maxlength="100"></label>
+    <label>ফোন<input id="sPhone" maxlength="30"></label>
+    <button type="button" id="sSave" class="primary">সেভ</button>
+    <label>কর্মচারীর email<input id="mEmail" type="email"></label>
+    <button type="button" id="mAdd">কর্মচারী যোগ করুন</button>
+    <ul id="mList"></ul>
+    <button type="button" id="bkDown">ব্যাকআপ ডাউনলোড</button>
+    <label>ব্যাকআপ / মেনু ফাইল আনুন<input id="bkUp" type="file" accept=".json,application/json"></label>
+  </div></details>
+  <button type="button" id="logout">লগআউট</button>
+</div></details>
+<div class="lang" role="group" aria-label="Language"><button type="button" id="theme"></button><button type="button" id="bn" lang="bn">বাংলা</button><button type="button" id="en" lang="en">English</button></div>
+</div>
+<h1>Dhokan Sales</h1>
+<p id="msg" role="status"></p>
+<form id="f">
+  <b class="wide np" id="editNote" hidden></b>
+  <div class="wide"><small data-t="menu"></small><div class="chips" id="fav"></div><div class="chips cats" id="cats"></div><div class="chips items" id="chips"></div><div id="oAdd" hidden><input id="oName" maxlength="60" data-p="oNamePh"><input id="oPrice" inputmode="decimal" data-p="oPricePh"><button type="button" id="oBtn" data-t="add"></button></div></div>
+  <label class="wide"><span data-t="item"></span><input id="item" maxlength="60" data-p="itemPh" autocomplete="off"></label>
+  <label><span data-t="qty"></span><input id="qty" inputmode="decimal" value="1"></label>
+  <label><span data-t="price"></span><input id="price" inputmode="decimal"></label>
+  <div class="wide"><button type="button" id="toCart" data-t="toCart"></button></div>
+  <div class="wide"><small data-t="cart"></small><ul id="cart"></ul></div>
+  <label><span data-t="disc"></span><input id="disc" inputmode="decimal"></label>
+  <label><span data-t="table"></span><input id="table" maxlength="20"></label>
+  <label><span data-t="given"></span><input id="given" inputmode="decimal" data-p="givenPh"></label>
+  <label><span data-t="who"></span><input id="who" maxlength="60" data-p="whoPh"></label>
+  <label class="wide"><span data-t="method"></span><select id="method"><option value="cash">Cash</option><option value="bkash">bKash</option><option value="nagad">Nagad</option></select></label>
+  <div class="wide" id="calc" aria-live="polite"></div>
+  <div class="wide"><button id="save" disabled></button></div>
+  <div class="wide"><button type="button" id="cancel" data-t="cancel" hidden></button></div>
+</form>
+<div class="bar">
+  <input type="date" id="date" aria-label="তারিখ">
+  <button type="button" id="dayBtn" aria-pressed="true" data-t="day"></button>
+  <button type="button" id="dueBtn" aria-pressed="false" data-t="allDue"></button>
+</div>
+<div class="sum">
+  <div><b id="sGot" class="pd">0</b><span data-t="sGot"></span></div>
+  <div><b id="sDue" class="np">0</b><span data-t="sDue"></span></div>
+</div>
+<label><span data-t="collectBy"></span><select id="cm"><option value="cash">Cash</option><option value="bkash">bKash</option><option value="nagad">Nagad</option></select></label>
+<section id="cust" class="card" hidden></section>
+<ul id="list"></ul>
+<section class="card" aria-labelledby="npH"><h2 id="npH"></h2><table><thead><tr><th data-t="item"></th><th data-t="qty"></th><th data-t="tk"></th></tr></thead><tbody id="npBody"></tbody><tfoot id="npFoot"></tfoot></table></section>
+<section class="card" aria-labelledby="pdH"><h2 id="pdH"></h2><table><thead><tr><th data-t="item"></th><th data-t="qty"></th><th data-t="tk"></th></tr></thead><tbody id="pdBody"></tbody><tfoot id="pdFoot"></tfoot></table></section>
+<section class="card"><h2 data-t="dayTitle"></h2><table><tbody id="dayStats"></tbody></table></section>
+<section class="card"><h2 data-t="expense"></h2><div class="xrow"><input id="xName" maxlength="60" data-p="xName"><input id="xAmt" inputmode="decimal" data-p="amount"><button type="button" id="xBtn" class="primary" data-t="add"></button></div><ul id="xList"></ul></section>
+<button type="button" id="dl" data-t="dl" hidden></button>
+<section class="card"><h2 data-t="reports"></h2><div class="bar"><button type="button" id="week" data-t="week" aria-pressed="false"></button><button type="button" id="month" data-t="month" aria-pressed="false"></button></div>
+<div id="pBox" hidden><p><small id="pRange"></small></p><table><tbody id="pStats"></tbody></table><h2 data-t="top"></h2><table><thead><tr><th data-t="item"></th><th data-t="qty"></th><th data-t="tk"></th></tr></thead><tbody id="pItems"></tbody></table><button type="button" id="pDl" data-t="pDl" hidden></button></div></section>
+<p id="dlMsg" role="status"></p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const num=s=>{const t=String(s).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).trim();return t===""?null:Number(t)};
+const r=n=>Math.round(n*100)/100;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const lines=s=>s.lines||[{item:s.item,qty:s.qty,price:s.price}];
+let db=null,dayRows=[],dueRows=[],items=[],mode="day",armed=null;
+
+const L={
+dark:["ডার্ক মোড","Dark mode"],light:["নরমাল মোড","Normal mode"],
+subTotal:["দাম","Subtotal"],disc:["ছাড়","Discount"],table:["টেবিল/টোকেন","Table/token"],method:["টাকা কিসে","Paid with"],before:["আগে জমা","Already paid"],
+update:["অর্ডার আপডেট করুন","Update order"],cancel:["এডিট বাতিল","Cancel edit"],editing:["এডিট হচ্ছে:","Editing:"],editOrder:["এডিট","Edit"],receipt:["রসিদ","Receipt"],
+partial:["টাকা জমা","Collect"],collect:["জমা","Add"],amount:["কত টাকা","Amount"],collectBy:["পরে টাকা নিলে কিসে","Later payments by"],custDue:["কার কাছে কত বাকি","Due by customer"],noName:["নাম নেই","No name"],
+dayTitle:["দিনের হিসাব","Day summary"],sales:["মোট বিক্রি","Total sales"],inHand:["এই দিনে জমা","received this day"],expense:["খরচ","Expenses"],profit:["বিক্রি − খরচ","Sales − expenses"],oldDue:["জমার মধ্যে আগের বাকি আদায়","Of which earlier dues collected"],inProfit:["হাতে পাওয়া − খরচ","Received − expenses"],net:["ছাড় বাদে মোট","Total after discount"],
+xName:["কিসের খরচ (বাজার, গ্যাস, বেতন)","What for (market, gas, salary)"],noExp:["এই দিনে কোনো খরচ লেখা নেই।","No expenses for this day."],badExp:["খরচের নাম আর টাকা লিখুন।","Enter the expense name and amount."],badDisc:["ছাড় ঠিকমতো লিখুন। দামের বেশি হবে না।","Discount can't be more than the price."],
+reports:["সাপ্তাহিক ও মাসিক রিপোর্ট","Weekly and monthly report"],week:["৭ দিন","7 days"],month:["এই মাস","This month"],orders:["অর্ডার","Orders"],top:["বেশি বিক্রি হওয়া item","Top items"],pDl:["এই রিপোর্ট ডাউনলোড (PDF)","Download this report (PDF)"],cut:["শুধু ১০০০টা হিসাব ধরা হয়েছে","Only 1000 records counted"],
+saveName:["নাম সেভ","Save name"],
+edit:["মেনু এডিট / মুছুন","Edit or delete menu"],catName:["ভাগের নাম","Section name"],delCat:["এই পুরো ভাগ মুছুন","Delete this section"],delAll:["পুরো মেনু মুছুন","Delete whole menu"],restore:["আগের মেনু ফিরিয়ে আনুন","Restore original menu"],wait:["মেনু এখনো লোড হয়নি, একটু পরে আবার চেষ্টা করুন।","Menu is still loading. Try again shortly."],other:["অন্যান্য","Other"],
+bulk:["নতুন মেনু যোগ করুন","Add a new menu"],bulkHelp:["প্রতি লাইনে একটা item আর দাম লিখুন বা paste করুন।","Type or paste one item and price per line."],
+bNamePh:["মেনুর নাম (খালি রাখলে অন্যান্য)","Menu name (empty = Other)"],bulkAdd:["সব যোগ করুন","Add all"],
+bDone:["টা যোগ হয়েছে।"," added."],bSkip:["টা আগে থেকেই মেনুতে আছে।"," already on the menu."],bBad:["টা লাইন বোঝা যায়নি, বক্সে রাখা আছে।"," lines not added; they are still in the box."],
+fullMenu:["ফুল মেনু","Full menu"],
+add:["যোগ করুন","Add"],oNamePh:["নতুন আইটেমের নাম","New item name"],oPricePh:["দাম","Price"],remove:["মুছুন","Delete"],yes:["মুছব?","Sure?"],inMenu:["এই আইটেম মেনুতে আগে থেকেই আছে।","This item is already in the menu."],
+dl:["Today report ডাউনলোড (PDF)","Download Today report (PDF)"],saved:["রিপোর্ট সেভ করতে দেওয়া হয়েছে।","Report sent to your downloads."],noSave:["এখানে ডাউনলোড হচ্ছে না। পেজটি ব্রাউজারে খুলে আবার চেষ্টা করুন।","Download isn't working here. Open this page in a browser and try again."],
+title:["Dhokan Sales","Dhokan Sales"],menu:["মেনু (চাপ দিলে item আর দাম বসে যাবে)","Menu (tap to fill item and price)"],
+item:["আইটেম","Item"],qty:["কয়টা","Qty"],price:["দাম (TK)","Price (TK)"],given:["কত টাকা দিলো","Money received"],who:["কাস্টমারের নাম","Customer name"],
+itemPh:["মেনু থেকে বাছুন বা লিখুন","Pick from menu or type"],givenPh:["না দিলে খালি","Leave empty if none"],whoPh:["বাকি থাকলে লিখুন","Add if money is due"],
+save:["অর্ডার সেভ করুন","Save order"],toCart:["+ অর্ডারে যোগ করুন","+ Add to order"],cart:["এই অর্ডার","This order"],emptyCart:["মেনু থেকে item চাপুন। যতগুলো ইচ্ছা যোগ করা যাবে।","Tap items in the menu. Add as many as you like."],noCart:["আগে অর্ডারে item যোগ করুন।","Add an item to the order first."],day:["এই দিনের","This day"],allDue:["সব বাকি","All unpaid"],date:["তারিখ","Date"],
+sTotal:["মোট বিক্রি, Paid (TK)","Total sales, Paid (TK)"],sNp:["Non Paid (TK)","Non Paid (TK)"],sGot:["টাকা পেয়েছি","Money received"],sDue:["বাকি","Due"],tk:["টাকা (TK)","Amount (TK)"],
+total:["মোট","Total"],back:["ফেরত","Back"],each:["দাম","Price"],got:["দিলো","Received"],
+askPaid:["নিশ্চিত Paid? আবার চাপুন","Really paid? Tap again"],askNp:["নিশ্চিত Non Paid? আবার চাপুন","Really unpaid? Tap again"],
+del:["মুছুন","Delete"],sure:["নিশ্চিত? আবার চাপুন","Sure? Tap again"],
+noDay:["এই দিনে এখনো কোনো বিক্রি লেখা হয়নি।","No sales recorded for this day yet."],noDue:["কোনো বাকি নেই।","Nothing is unpaid."],
+today:["আজকের মোট বিক্রি","Today's sales"],onDay:["তারিখের মোট বিক্রি","sales"],
+loading:["লোড হচ্ছে…","Loading…"],full:["জায়গা শেষ। পুরনো কিছু হিসাব মুছুন।","Storage is full. Delete some old sales."],
+err:["সেভ বা লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।","Could not save or load. Check the internet and try again."],
+bad:["আইটেম, কয়টা আর দাম ঠিকমতো লিখুন।","Enter a valid item, quantity and price."],
+slow:["এখনো ডাটা আনা যাচ্ছে না। ইন্টারনেট দেখুন।","Still can't reach your data. Check the internet."],
+signin:["আবার লগইন করুন।","Please sign in again."]};
+const CATS={"Offers":"অফার","Fast Food":"ফাস্ট ফুড","Snacks":"স্ন্যাকস","Main Meal":"মেইন মিল","Hot Soup":"স্যুপ","Tea":"চা","Coffee":"কফি","Fresh Juice":"ফ্রেশ জুস","Special Drinks":"স্পেশাল ড্রিংকস","other":"অন্যান্য"};
+let lang="bn",note="loading";
+try{if(localStorage.getItem("lang")==="en")lang="en"}catch(e){}
+const T=k=>L[k][lang==="en"?1:0];
+function say(k){note=k;$("msg").textContent=k?T(k):""}
+function setLang(l){
+  lang=l;try{localStorage.setItem("lang",l)}catch(e){}
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T(e.dataset.t));
+  document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=T(e.dataset.p));
+  $("date").setAttribute("aria-label",T("date"));
+  $("bn").setAttribute("aria-pressed",l==="bn");$("en").setAttribute("aria-pressed",l==="en");
+  say(note);refresh();render();drawPeriod();if($("theme").onclick)drawTheme();
+}
+const METHODS=[["cash","Cash"],["bkash","bKash"],["nagad","Nagad"]];
+let cart=[],editing=null,payOpen=null,custFilter=null,payRows=[],expRows=[],period=null,dls=null,seq=0;
+const sub=s=>r(lines(s).reduce((a,l)=>a+l.qty*l.price,0));
+const total=s=>r(Math.max(0,sub(s)-(s.disc||0)));
+function pays(s){
+  if(s.pays)return s.pays;
+  const a=s.paid?total(s):Math.min(s.given||0,total(s));
+  return a>0?[{a,m:"cash",day:s.day}]:[];
+}
+const sumPay=p=>r(p.reduce((a,x)=>a+x.a,0));
+const got=s=>s.paid?total(s):Math.min(sumPay(pays(s)),total(s));
+const due=s=>r(total(s)-got(s));
+const days=p=>[...new Set(p.map(x=>x.day))];
+function addPay(s,amt,m){
+  const before=sumPay(pays(s)),a=r(Math.min(amt,due(s)));
+  if(!(a>0))return;
+  const p=[...pays(s),{a,m,day:today()}];
+  db.doc("sales/"+s.id).update({pays:p,payDays:days(p),given:r((s.given??before)+amt),paid:r(before+a)>=total(s)}).catch(fail);
+}
+function undoPay(s){
+  const p=pays(s).slice(0,-1);
+  db.doc("sales/"+s.id).update({pays:p,payDays:days(p),given:p.length?sumPay(p):null,paid:false}).catch(fail);
+}
+function calc(){
+  const g=num($("given").value),d=num($("disc").value)||0,o={lines:cart,disc:d},t=total(o);
+  if(!cart.length){$("calc").textContent="";return}
+  const had=editing?sumPay(pays(editing)):0,have=had+(g||0);
+  let x=T("total")+": "+t+" TK";
+  if(d>0)x=T("subTotal")+": "+sub(o)+" | "+T("disc")+": "+d+" | "+x;
+  if(had)x+=" | "+T("before")+": "+had+" TK";
+  if(g!==null&&!isNaN(g)||had)x+=" | "+(have>=t?T("back")+": "+r(have-t):T("sDue")+": "+r(t-have))+" TK";
+  $("calc").textContent=x;
+}
+const inCart=name=>cart.filter(l=>same(l.item,name)).reduce((a,l)=>a+l.qty,0);
+function drawCart(){
+  $("cart").replaceChildren(...(cart.length?cart.map((l,i)=>{
+    const li=el("li");
+    li.append(el("span",l.item+" ("+l.price+" TK)","nm"),
+      btn("−","",()=>{l.qty=r(l.qty-1);if(l.qty<=0)cart.splice(i,1);refresh()}),el("b",l.qty),
+      btn("+","",()=>{l.qty=r(l.qty+1);refresh()}),el("span",r(l.qty*l.price)+" TK"),
+      btn("✕","danger",()=>{cart.splice(i,1);refresh()}));
+    return li;
+  }):[el("li",T("emptyCart"),"empty")]));
+}
+function formMode(){
+  $("save").textContent=T(editing?"update":"save");$("cancel").hidden=!editing;
+  $("editNote").hidden=!editing;$("editNote").textContent=editing?T("editing")+" "+[editing.who,editing.day].filter(Boolean).join(" · "):"";
+}
+function refresh(){drawCart();formMode();calc();chips()}
+function put(item,qty,price){
+  const l=cart.find(l=>same(l.item,item)&&l.price===price);
+  if(l)l.qty=r(l.qty+qty);else cart.push({item,qty,price});
+  say("");refresh();
+}
+function fromFields(){
+  const item=$("item").value.trim(),qty=num($("qty").value),price=num($("price").value);
+  if(!item||!(qty>0)||!(price>=0)){say("bad");return false}
+  put(item,qty,price);$("item").value="";$("price").value="";$("qty").value="1";return true;
+}
+function clearForm(){editing=null;cart=[];["given","who","table","disc","item","price"].forEach(i=>$(i).value="");$("qty").value="1";say("");refresh()}
+function startEdit(s){
+  clearForm();editing=s;cart=lines(s).map(l=>({item:l.item,qty:l.qty,price:l.price}));
+  $("who").value=s.who||"";$("table").value=s.table||"";$("disc").value=s.disc||"";refresh();
+  $("f").scrollIntoView({block:"start"});
+}
+function saveOrder(){
+  if(!db)return;
+  if($("item").value.trim()&&!fromFields())return;
+  const g=num($("given").value),disc=num($("disc").value)||0;
+  if(!cart.length){say("noCart");return}
+  if(g!==null&&!(g>=0)){say("bad");return}
+  if(!(disc>=0&&disc<=sub({lines:cart}))){say("badDisc");return}
+  const t=total({lines:cart,disc}),m=$("method").value,day=today();
+  let left=t;const p=[];
+  (editing?pays(editing):[]).forEach(x=>{const a=r(Math.min(x.a,left));if(a>0){p.push({...x,a});left=r(left-a)}});
+  const a=r(Math.min(g||0,left));if(a>0){p.push({a,m,day});left=r(left-a)}
+  const before=editing?(editing.given??(sumPay(pays(editing))||null)):null;
+  const body={lines:cart,disc,table:$("table").value.trim(),who:$("who").value.trim(),pays:p,payDays:days(p),given:before===null&&g===null?null:r((before||0)+(g||0)),paid:left<=0};
+  const sold=cart,wasEdit=!!editing;
+  if(editing)db.doc("sales/"+editing.id).update(body).catch(fail);
+  else db.collection("sales").add({...body,day,ts:Date.now()}).catch(fail);
+  if(menuReady&&(menuDoc||itemsReady)){
+    const m0=current(),fresh=sold.filter((l,i)=>!has(m0,l.item)&&sold.findIndex(x=>same(x.item,l.item))===i);
+    if(fresh.length)change(m=>group(m,"other").i.push(...fresh.map(l=>({n:l.item,p:l.price}))));
+  }
+  clearForm();
+  if(!wasEdit){if($("date").value!==day){$("date").value=day;watchDay()}show("day")}
+}
+let armTimer=null;
+function arm(key){
+  armed=key;clearTimeout(armTimer);
+  armTimer=setTimeout(()=>{if(armed===key){armed=null;render()}},4000);
+  render();
+}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,cls,fn){const b=el("button",text,cls);b.type="button";b.onclick=fn;return b}
+function fail(e){say(e&&e.code==="quota_exceeded"?"full":"err")}
+
+function items_(rows){
+  const by=new Map();let n=0,t=0;
+  rows.flatMap(lines).forEach(l=>{const k=l.item.trim().toLowerCase(),o=by.get(k)||{name:l.item,qty:0,tk:0},v=r(l.qty*l.price);o.qty=r(o.qty+l.qty);o.tk=r(o.tk+v);by.set(k,o);n=r(n+l.qty);t=r(t+v)});
+  return{list:[...by.values()].sort((a,b)=>b.tk-a.tk),n,t};
+}
+const sums=paid=>items_(dayRows.filter(s=>!!s.paid===paid));
+const discOf=paid=>add(dayRows.filter(s=>!!s.paid===paid),s=>sub(s)-total(s));
+const footRows=(g,disc)=>{const f=[[T("total"),g.n,g.t]];if(disc>0)f.push([T("disc"),"","−"+disc],[T("net"),"",r(g.t-disc)]);return f};
+function oldDues(){
+  const d=$("date").value,all=new Map([...dayRows,...payRows].map(s=>[s.id,s]));
+  return add([...all.values()].filter(s=>s.day<d),s=>add(pays(s).filter(p=>p.day===d),p=>p.a));
+}
+const heading=label=>($("date").value===today()?T("today"):$("date").value+" "+T("onDay"))+" ("+label+")";
+const add=(rows,f)=>r(rows.reduce((a,x)=>a+f(x),0));
+function money(){
+  const d=$("date").value,all=new Map([...dayRows,...payRows].map(s=>[s.id,s])),by={cash:0,bkash:0,nagad:0};
+  all.forEach(s=>pays(s).forEach(p=>{if(p.day===d)by[p.m]=r((by[p.m]||0)+p.a)}));
+  return by;
+}
+function dayStats(){
+  const by=money(),sales=add(dayRows,total),exp=add(expRows,x=>x.amount);
+  return[[T("sales"),sales],[T("disc"),add(dayRows,s=>s.disc||0)],...METHODS.map(([k,n])=>[n+" "+T("inHand"),by[k]]),[T("oldDue"),oldDues()],[T("expense"),exp],[T("profit"),r(sales-exp)],[T("inProfit"),r(add(METHODS,([k])=>by[k])-exp)]];
+}
+const pairRows=(body,list)=>body.replaceChildren(...list.map(([a,b])=>{const tr=el("tr");tr.append(el("td",a),el("td",b));return tr}));
+function drawDay(){
+  pairRows($("dayStats"),dayStats());
+  $("xList").replaceChildren(...(expRows.length?[...expRows].sort((a,b)=>b.ts-a.ts).map(x=>{
+    const li=el("li",null,"xrow");
+    li.append(el("span",x.name,"nm"),el("b",x.amount+" TK"),btn(T(armed===x.id?"sure":"del"),"danger",()=>{
+      if(armed===x.id){armed=null;db.doc("expenses/"+x.id).delete().catch(fail)}else{armed=x.id;drawDay()}
+    }));
+    return li;
+  }):[el("li",T("noExp"),"empty")]));
+}
+function addExpense(){
+  if(!db)return;
+  const name=$("xName").value.trim(),amount=num($("xAmt").value);
+  if(!name||!(amount>0)){say("badExp");return}
+  say("");db.collection("expenses").add({name,amount,day:$("date").value,ts:Date.now()}).catch(fail);
+  $("xName").value="";$("xAmt").value="";
+}
+const shift=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+async function loadPeriod(kind){
+  if(!db)return;
+  const to=$("date").value,from=kind==="week"?shift(to,-6):to.slice(0,8)+"01",me=++seq;
+  try{
+    const [a,b]=await Promise.all(["sales","expenses"].map(c=>db.collection(c).where("day",">=",from).where("day","<=",to).limit(1000).get()));
+    if(me!==seq)return;
+    period={kind,from,to,sales:rows(a),exp:rows(b),cut:a.size>=1000||b.size>=1000};drawPeriod();
+  }catch(e){fail(e)}
+}
+function periodStats(){
+  const s=period.sales,sales=add(s,total),exp=add(period.exp,x=>x.amount);
+  return[[T("orders"),s.length],[T("sales"),sales],[T("disc"),add(s,x=>x.disc||0)],[T("sGot"),add(s,got)],[T("sDue"),add(s,due)],[T("expense"),exp],[T("profit"),r(sales-exp)]];
+}
+function drawPeriod(){
+  $("pBox").hidden=!period;
+  ["week","month"].forEach(k=>$(k).setAttribute("aria-pressed",!!period&&period.kind===k));
+  if(!period)return;
+  $("pRange").textContent=period.from+" → "+period.to+(period.cut?" · "+T("cut"):"");
+  pairRows($("pStats"),periodStats());
+  const g=items_(period.sales);
+  $("pItems").replaceChildren(...g.list.slice(0,10).map(o=>{const tr=el("tr");tr.append(el("td",o.name),el("td",o.qty),el("td",o.tk));return tr}));
+}
+
+// PDF: blocks of {head,color,rows:[[left,middle,right,bold]]}
+function draw(title,subtitle,blocks){
+  const W=900,f=(w,z)=>w+" "+z+'px "Hind Siliguri",system-ui,sans-serif';
+  const c=document.createElement("canvas"),x=c.getContext("2d"),ops=[];let y=70;
+  const text=(v,px,at,font,color,align)=>ops.push(()=>{x.font=font;x.fillStyle=color;x.textAlign=align||"left";x.fillText(v,px,at)});
+  const rule=at=>ops.push(()=>{x.fillStyle="#e4e7ee";x.fillRect(40,at,W-80,2)});
+  text(title,W/2,y,f(700,40),"#0f766e","center");y+=46;
+  text(subtitle,W/2,y,f(400,26),"#667085","center");y+=70;
+  blocks.forEach(b=>{
+    if(b.head){text(b.head,40,y,f(700,32),b.color||"#17202e");y+=50}
+    b.rows.forEach(([name,mid,tk,bold])=>{
+      const font=f(bold?700:400,28);x.font=font;const ls=[""];
+      String(name).split(" ").forEach(w=>{const i=ls.length-1,next=ls[i]?ls[i]+" "+w:w;if(ls[i]&&x.measureText(next).width>500)ls.push(w);else ls[i]=next});
+      text(mid,680,y,font,"#17202e","right");text(tk,W-40,y,font,"#17202e","right");
+      ls.forEach(l=>{text(l,40,y,font,"#17202e");y+=38});rule(y-24);y+=14;
+    });
+    y+=34;
+  });
+  const k=Math.min(3,Math.sqrt(16e6/(W*y)));c.width=W*k;c.height=y*k;x.scale(k,k);x.fillStyle="#fff";x.fillRect(0,0,W,y);ops.forEach(o=>o());
+  return c;
+}
+async function savePdf(filename,title,subtitle,blocks){
+  $("dlMsg").textContent="";
+  try{
+    await document.fonts.ready;
+    const c=draw(title,subtitle,blocks()),w=210,h=w*c.height/c.width;
+    const pdf=new jspdf.jsPDF({unit:"mm",format:[w,Math.max(297,h)],orientation:"portrait"});
+    pdf.addImage(c,"PNG",0,0,w,h,undefined,"FAST");
+    await dls.save({filename,data:pdf.output("blob")});
+    $("dlMsg").textContent=T("saved");
+  }catch(e){if(!e||e.code!=="declined")$("dlMsg").textContent=T("noSave")}
+}
+const itemRows=(g,disc=0)=>[[T("item"),T("qty"),T("tk"),true],...g.list.map(o=>[o.name,o.qty,o.tk]),...footRows(g,disc).map(x=>[...x,true])];
+const todayBlocks=()=>[
+  {head:heading("Non Paid"),color:"#dc2626",rows:itemRows(sums(false),discOf(false))},
+  {head:heading("Paid"),color:"#15803d",rows:itemRows(sums(true),discOf(true))},
+  {head:T("dayTitle"),rows:dayStats().map(([a,b])=>[a,"",b])},
+  {head:T("expense"),rows:expRows.map(x=>[x.name,"",x.amount])}
+];
+const periodBlocks=()=>[{rows:periodStats().map(([a,b])=>[a,"",b])},{head:T("top"),rows:itemRows(items_(period.sales))}];
+function receipt(s){
+  const rows=lines(s).map(l=>[l.item,l.qty+" × "+l.price,r(l.qty*l.price)]);
+  if(s.disc)rows.push([T("subTotal"),"",sub(s)],[T("disc"),"","−"+s.disc]);
+  rows.push([T("total"),"",total(s),true],[T("sGot"),"",got(s)]);
+  if(due(s)>0)rows.push([T("sDue"),"",due(s),true]);
+  if(s.given>total(s))rows.push([T("back"),"",r(s.given-total(s))]);
+  printReceipt(s.day,[s.day,s.table&&T("table")+" "+s.table,s.who].filter(Boolean).join(" · "),rows);
+}
+
+function report(key,paid,label){
+  const g=sums(paid);
+  const tr=c=>{const e=el("tr");c.forEach(v=>e.append(el("td",v)));return e};
+  $(key+"H").textContent=heading(label);
+  $(key+"H").className=key;
+  $(key+"Body").replaceChildren(...g.list.map(o=>tr([o.name,o.qty,o.tk])));
+  $(key+"Foot").replaceChildren(...footRows(g,discOf(paid)).map(tr));
+}
+const custKey=s=>(s.who||"").trim().toLowerCase();
+function drawCustomers(){
+  const box=$("cust");box.hidden=mode!=="due";
+  if(mode!=="due"||box.contains(document.activeElement))return;
+  const by=new Map();
+  dueRows.forEach(s=>{const k=custKey(s),o=by.get(k)||{name:s.who,due:0};o.due=r(o.due+due(s));by.set(k,o)});
+  if(custFilter!==null&&!by.has(custFilter))custFilter=null;
+  const list=el("ul");
+  [...by].sort((a,b)=>b[1].due-a[1].due).forEach(([k,o])=>{
+    const li=el("li",null,"xrow"),f=btn((o.name||T("noName"))+" · "+o.due+" TK","",()=>{custFilter=custFilter===k?null:k;document.activeElement.blur();render()});
+    f.setAttribute("aria-pressed",custFilter===k);li.append(f);
+    if(k){
+      const i=el("input"),go=()=>{
+        let left=num(i.value);if(!(left>0)){say("bad");return}
+        say("");i.blur();
+        dueRows.filter(s=>custKey(s)===k).sort((a,b)=>a.ts-b.ts).forEach(s=>{const a=r(Math.min(left,due(s)));if(a>0){addPay(s,a,$("cm").value);left=r(left-a)}});
+        if(left>0){say("");$("msg").textContent=T("back")+": "+left+" TK"}
+      };
+      i.inputMode="decimal";i.placeholder=T("amount");i.setAttribute("aria-label",T("collect")+" "+o.name);
+      i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
+      li.append(i,btn(T("collect"),"primary",go));
+    }
+    list.append(li);
+  });
+  box.replaceChildren(el("h2",T("custDue")),list);
+}
+function render(){
+  report("np",false,"Non Paid");report("pd",true,"Paid");drawDay();drawCustomers();
+  let rows=[...(mode==="day"?dayRows:dueRows)].sort((a,b)=>b.ts-a.ts);
+  if(mode==="due"&&custFilter!==null)rows=rows.filter(s=>custKey(s)===custFilter);
+  $("sGot").textContent=add(rows,got);$("sDue").textContent=add(rows,due);
+  const list=$("list");
+  if(list.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
+  list.replaceChildren();
+  if(!rows.length){list.append(el("li",T(mode==="day"?"noDay":"noDue"),"empty"));return}
+  rows.forEach(s=>{
+    const li=el("li",null,"order"),tt=total(s);
+    const head=[s.table&&T("table")+" "+s.table,s.who,s.day].filter(Boolean).join(" · ");
+    li.append(el("small",head));
+    lines(s).forEach(l=>li.append(el("div",l.qty+" × "+l.item+" | "+T("each")+": "+l.price+" TK | "+r(l.qty*l.price)+" TK")));
+    if(s.disc)li.append(el("div",T("disc")+": "+s.disc+" TK"));
+    let line=T("total")+": "+tt+" TK";
+    if(s.given!=null){line+=" | "+T("got")+": "+s.given+" TK";if(s.given>tt)line+=" | "+T("back")+": "+r(s.given-tt)+" TK"}
+    if(!s.paid&&got(s)>0)line+=" | "+T("sDue")+": "+due(s)+" TK";
+    li.append(el("b",line+(s.paid?" ✅":"")));
+    const ms=[...new Set(pays(s).map(p=>(METHODS.find(m=>m[0]===p.m)||["",p.m])[1]))];
+    if(ms.length)li.append(el("small"," · "+ms.join(", ")));
+    const a=el("div",null,"acts");
+    const npKey=s.id+":np",pdKey=s.id+":pd";
+    const n=btn(armed===npKey?T("askNp"):"Non Paid","np",()=>{
+      if(!s.paid)return;
+      if(armed!==npKey){arm(npKey);return}
+      armed=null;undoPay(s);render();
+    }),p=btn(armed===pdKey?T("askPaid"):"Paid","pd",()=>{
+      if(s.paid)return;
+      if(armed!==pdKey){arm(pdKey);return}
+      armed=null;
+      if(due(s)>0)addPay(s,due(s),$("cm").value);else db.doc("sales/"+s.id).update({paid:true}).catch(fail);
+      render();
+    });
+    n.setAttribute("aria-pressed",!s.paid);p.setAttribute("aria-pressed",!!s.paid);
+    a.append(n,p);
+    if(!s.paid)a.append(btn(T("partial"),"",()=>{payOpen=payOpen===s.id?null:s.id;render()}));
+    a.append(btn(T("editOrder"),"",()=>startEdit(s)));
+    a.append(btn(T("receipt"),"",()=>receipt(s)));
+    a.append(btn(T(armed===s.id?"sure":"del"),"del",()=>{
+      if(armed===s.id){armed=null;if(editing&&editing.id===s.id)clearForm();db.doc("sales/"+s.id).delete().catch(fail)}else arm(s.id)
+    }));
+    li.append(a);
+    if(payOpen===s.id&&!s.paid){
+      const row=el("div",null,"xrow"),i=el("input"),go=()=>{
+        const v=num(i.value);if(!(v>0)){say("bad");return}
+        say("");payOpen=null;i.blur();addPay(s,v,$("cm").value);render();
+      };
+      i.inputMode="decimal";i.placeholder=T("amount");i.setAttribute("aria-label",T("partial"));
+      i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}};
+      row.append(i,btn(T("collect"),"primary",go));li.append(row);
+    }
+    list.append(li);
+  });
+}
+const MENU=[];
+const FIRST=["colour tea","milk tea"],rank=x=>{const i=FIRST.indexOf(x.n.trim().toLowerCase());return i<0?FIRST.length:i},best=c=>Math.min(FIRST.length,...c.i.map(rank));
+let cat="Tea",menuDoc=null,menuReady=false,itemsReady=false,pending=0,queue=Promise.resolve(),armedItem=null,armedEd=null,edCat=0;
+const same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+const builtIn=()=>MENU.map(c=>({n:c[0],i:c[1].map(([n,p])=>({n,p}))}));
+const has=(m,name,skip)=>m.some(c=>c.i.some(x=>x!==skip&&same(x.n,name)));
+function group(m,n){let c=m.find(c=>same(c.n,n)||!!c.t&&same(c.t,n));if(!c){c={n,i:[]};m.push(c)}return c}
+function current(){
+  let m;
+  if(menuDoc)m=JSON.parse(JSON.stringify(menuDoc));
+  else{m=builtIn();items.forEach(x=>{if(!has(m,x.name))group(m,x.cat||"other").i.push({n:x.name,p:x.price})})}
+  group(m,"other");m.forEach(c=>c.i.sort((a,b)=>rank(a)-rank(b)));m.sort((a,b)=>best(a)-best(b));return m;
+}
+const label=c=>c.t||(c.n==="other"?T("other"):lang==="en"?c.n:(Object.hasOwn(CATS,c.n)?CATS[c.n]:c.n));
+const ready=()=>{const ok=db&&menuReady&&(menuDoc||itemsReady);if(!ok)say("wait");return ok};
+function change(fn){
+  if(!ready())return false;
+  const m=current();fn(m);menuDoc=m;pending++;chips();
+  const body=JSON.parse(JSON.stringify({cats:m}));
+  queue=queue.then(()=>db.doc("menu/main").set(body)).catch(fail).then(()=>{pending--});
+  return true;
+}
+function addItem(){
+  const name=$("oName").value.trim(),price=num($("oPrice").value);
+  if(!name||!(price>=0)){say("bad");return}
+  if(has(current(),name)){say("inMenu");return}
+  if(change(m=>group(m,"other").i.push({n:name,p:price}))){say("");$("oName").value="";$("oPrice").value=""}
+}
+function addMenu(){
+  if(!ready())return;
+  const catName=$("bName").value.trim()||"other",left=[],add=[];
+  let skip=0;const m0=current();
+  for(const line of $("bText").value.split(/\n|;|,(?=\s*[^\s0-9০-৯])/).map(l=>l.trim()).filter(Boolean)){
+    const x=line.match(/^(.*?[^\s:=|,-])[\s:=|,–-]+([0-9০-৯]+(?:\.[0-9]+)?)\s*(?:tk|taka|টাকা|৳|\/-)?$/i);
+    if(!x||x[1].length>60){left.push(line);continue}
+    if(has(m0,x[1])||add.some(a=>same(a.n,x[1]))){skip++;continue}
+    add.push({n:x[1],p:num(x[2])});
+  }
+  if(add.length)change(m=>group(m,catName).i.push(...add));
+  $("bText").value=left.join("\n");
+  $("bMsg").textContent=add.length+T("bDone")+(skip?" "+skip+T("bSkip"):"")+(left.length?" "+left.length+T("bBad"):"");
+}
+function pick(name,price){put(name,1,price)}
+const tag=name=>inCart(name)?" ×"+inCart(name):"";
+function chips(){
+  const all=current(),list=all.find(c=>c.n===cat)||all[0];
+  $("cats").replaceChildren(...all.map(c=>{const x=btn(label(c),"",()=>{cat=c.n;chips()});x.setAttribute("aria-pressed",c===list);return x}));
+  $("fullList").replaceChildren(...all.filter(c=>c.i.length).flatMap(c=>[el("h3",label(c)),
+    ...c.i.map(o=>{const b=btn(null,"",()=>pick(o.n,o.p));b.append(el("span",o.n+tag(o.n)),el("b",o.p));return b})]));
+  $("fav").replaceChildren(...["Colour Tea","Milk Tea"].flatMap(name=>{
+    const o=all.flatMap(c=>c.i).find(x=>same(x.n,name));
+    return o?[btn(o.n+" · "+o.p+" TK"+tag(o.n),"primary",()=>pick(o.n,o.p))]:[];
+  }));
+  $("oAdd").hidden=list.n!=="other";
+  $("chips").replaceChildren(...list.i.map(o=>{
+    const b=btn(o.n+" · "+o.p+" TK"+tag(o.n),"",()=>pick(o.n,o.p));
+    if(list.n!=="other")return b;
+    const x=btn(T(armedItem===o.n?"yes":"remove"),"x",()=>{
+      if(armedItem===o.n){armedItem=null;change(m=>{const c=group(m,"other");c.i=c.i.filter(i=>i.n!==o.n)})}else{armedItem=o.n;chips()}
+    });
+    x.setAttribute("aria-label",T("remove")+" "+o.n);
+    const w=el("span",null,"pair");w.append(b,x);return w;
+  }));
+  if(!$("edBody").contains(document.activeElement))editor();
+}
+function twice(key,text,fn){
+  return btn(T(armedEd===key?"yes":text),"danger",()=>{if(armedEd===key){armedEd=null;fn();editor()}else{armedEd=key;editor()}});
+}
+function field(value,name,fn){
+  const i=el("input");i.value=value;i.setAttribute("aria-label",name);
+  i.onchange=()=>fn(i);i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();i.blur()}};return i;
+}
+function editor(){
+  const m=current();if(edCat>=m.length)edCat=0;
+  const ci=edCat,c=m[ci],sel=el("select");
+  sel.setAttribute("aria-label",T("catName"));
+  m.forEach((g,i)=>{const o=el("option",label(g));o.value=i;sel.append(o)});
+  sel.value=ci;sel.onchange=()=>{edCat=Number(sel.value);armedEd=null;sel.blur();editor()};
+  const out=[sel];
+  const name=field(label(c),T("catName"),()=>rename()),nameRow=el("div",null,"ed");
+  const rename=()=>{
+    const v=name.value.trim();
+    if(v===label(c))return;
+    if(!v||m.some((g,k)=>k!==ci&&(same(g.n,v)||same(label(g),v)))){name.value=label(c);say("bad");return}
+    if(change(d=>{d[ci].t=v})){c.t=v;sel.options[ci].textContent=v;say("")}
+  };
+  name.maxLength=40;nameRow.append(name,btn(T("saveName"),"",rename));
+  out.push(el("small",T("catName")),nameRow);
+  c.i.forEach((o,k)=>{
+    const row=el("div",null,"ed");
+    const n=field(o.n,T("item"),i=>{
+      const v=i.value.trim();
+      if(!v||has(current(),v,null)&&!same(v,o.n)){i.value=o.n;say(v?"inMenu":"bad");return}
+      if(change(d=>{d[ci].i[k].n=v})){o.n=v;say("")}else i.value=o.n;
+    });
+    n.maxLength=60;
+    const p=field(o.p,T("price"),i=>{
+      const v=num(i.value);
+      if(!(v>=0)){i.value=o.p;say("bad");return}
+      if(change(d=>{d[ci].i[k].p=v})){o.p=v;say("")}else i.value=o.p;
+    });
+    p.inputMode="decimal";
+    row.append(n,p,twice("i"+ci+":"+k,"remove",()=>change(d=>d[ci].i.splice(k,1))));
+    out.push(row);
+  });
+  const nn=el("input"),np=el("input"),row=el("div",null,"ed");
+  nn.placeholder=T("oNamePh");np.placeholder=T("oPricePh");np.inputMode="decimal";nn.maxLength=60;
+  row.append(nn,np,btn(T("add"),"",()=>{
+    const v=nn.value.trim(),price=num(np.value);
+    if(!v||!(price>=0)){say("bad");return}
+    if(has(current(),v)){say("inMenu");return}
+    if(change(d=>d[ci].i.push({n:v,p:price}))){say("");nn.value="";np.value="";nn.blur();np.blur();editor()}
+  }));
+  out.push(row);
+  if(c.n!=="other")out.push(twice("c"+ci,"delCat",()=>change(d=>d.splice(ci,1))));
+  out.push(twice("all","delAll",()=>{edCat=0;change(d=>d.splice(0,d.length,{n:"other",i:[]}))}));
+  $("edBody").replaceChildren(...out);
+}
+const rows=q=>q.docs.map(d=>({...d.data(),id:d.id}));
+let subs=[];
+function watchDay(){
+  subs.forEach(u=>u());dayRows=[];payRows=[];expRows=[];period=null;drawPeriod();render();
+  const d=$("date").value;
+  subs=[
+    db.collection("sales").where("day","==",d).limit(1000).onSnapshot(q=>{dayRows=rows(q);if(!q.metadata.fromCache){clearTimeout(timer);say("")}render()},e=>{clearTimeout(timer);fail(e)}),
+    db.collection("sales").where("payDays","array-contains",d).limit(1000).onSnapshot(q=>{payRows=rows(q);render()},fail),
+    db.collection("expenses").where("day","==",d).limit(1000).onSnapshot(q=>{expRows=rows(q);render()},fail)
+  ];
+}
+function show(m){mode=m;custFilter=null;$("dayBtn").setAttribute("aria-pressed",m==="day");$("dueBtn").setAttribute("aria-pressed",m==="due");render()}
+
+$("date").value=today();
+$("f").addEventListener("input",calc);
+$("date").onchange=()=>{if(!$("date").value)$("date").value=today();if(db)watchDay();show("day")};
+$("dayBtn").onclick=()=>show("day");
+$("dueBtn").onclick=()=>show("due");
+$("f").onsubmit=e=>{e.preventDefault();saveOrder()};
+$("cancel").onclick=clearForm;
+$("xBtn").onclick=addExpense;
+["xName","xAmt"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addExpense()}});
+$("week").onclick=()=>loadPeriod("week");$("month").onclick=()=>loadPeriod("month");
+$("pDl").onclick=()=>period&&savePdf("Report "+period.from+" to "+period.to+".pdf",shop.name+" · "+T(period.kind),period.from+" → "+period.to,periodBlocks);
+$("oBtn").onclick=addItem;
+$("toCart").onclick=fromFields;
+["item","qty","price"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();fromFields()}});
+$("bBtn").onclick=addMenu;$("bName").onkeydown=e=>{if(e.key==="Enter")e.preventDefault()};
+["oName","oPrice"].forEach(i=>$(i).onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addItem()}});
+const root=document.documentElement;
+const isDark=()=>root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+function drawTheme(){const d=isDark();$("theme").textContent=d?"☀️":"🌙";$("theme").setAttribute("aria-label",T(d?"light":"dark"));$("theme").title=T(d?"light":"dark")}
+try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")root.dataset.theme=t}catch(e){}
+$("theme").onclick=()=>{const t=isDark()?"light":"dark";root.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(e){}drawTheme()};
+$("bn").onclick=()=>setLang("bn");$("en").onclick=()=>setLang("en");
+setLang(lang);
+let timer=0,shop={name:"Dhokan Sales",address:"",phone:""},sid=null,isOwner=false;
+firebase.initializeApp({apiKey:"AIzaSyBaOtAG4U9K64VtcCXlzH9Bf2IVIm8OpLc",authDomain:"dhokan-sales.firebaseapp.com",projectId:"dhokan-sales",storageBucket:"dhokan-sales.firebasestorage.app",messagingSenderId:"681221727457",appId:"1:681221727457:web:a1147148bd0d4d54fd83a0"});
+const auth=firebase.auth(),fs=firebase.firestore();
+fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+dls={save:async({filename,data})=>{const a=el("a");a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}};
+$("dl").hidden=false;$("pDl").hidden=false;
+$("dl").onclick=()=>savePdf("Today report "+$("date").value+".pdf",shop.name+" · Today report",$("date").value,todayBlocks);
+
+/* every shop's data lives under shops/{ownerUid}; this keeps the page code unchanged */
+function live(q){return{
+  where:(...a)=>live(q.where(...a)),limit:n=>live(q.limit(n)),get:()=>q.get(),add:v=>q.add(v),
+  onSnapshot:(ok,no)=>q.onSnapshot({includeMetadataChanges:true},ok,no)}}
+const shopDb=id=>({collection:n=>live(fs.collection("shops/"+id+"/"+n)),doc:p=>{const d=fs.doc("shops/"+id+"/"+p);return{
+  set:v=>d.set(v),update:v=>d.update(v),delete:()=>d.delete(),onSnapshot:(ok,no)=>d.onSnapshot({includeMetadataChanges:true},ok,no)}}});
+
+const gsay=t=>{$("gMsg").textContent=t||""};
+const why=e=>({"auth/invalid-credential":"Email বা password ভুল।","auth/invalid-login-credentials":"Email বা password ভুল।","auth/email-already-in-use":"এই email-এ অ্যাকাউন্ট আছে, লগইন করুন।","auth/weak-password":"Password কমপক্ষে ৬ অক্ষরের দিন।","auth/invalid-email":"Email ঠিকমতো লিখুন।","auth/network-request-failed":"ইন্টারনেট নেই।","permission-denied":"অনুমতি নেই। Firestore Rules বসানো হয়েছে কিনা দেখুন।"}[e&&e.code]||("সমস্যা হয়েছে: "+(e&&(e.code||e.message))));
+const creds=()=>[$("gEmail").value.trim(),$("gPass").value];
+$("loginBox").onsubmit=e=>{e.preventDefault();gsay("");auth.signInWithEmailAndPassword(...creds()).catch(x=>gsay(why(x)))};
+$("gSign").onclick=()=>{if(!$("loginBox").reportValidity())return;gsay("");auth.createUserWithEmailAndPassword(...creds()).catch(x=>gsay(why(x)))};
+$("gReset").onclick=()=>{const m=$("gEmail").value.trim();if(!m){gsay("আগে email লিখুন।");return}auth.sendPasswordResetEmail(m).then(()=>gsay("Password বদলানোর লিংক email-এ পাঠানো হয়েছে।")).catch(x=>gsay(why(x)))};
+$("gVerify").onclick=()=>auth.currentUser.sendEmailVerification().then(()=>gsay("Email পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।")).catch(x=>gsay(why(x)));
+$("gAgain").onclick=async()=>{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);enter(auth.currentUser)};
+$("gCreate").onclick=()=>{const name=$("gShop").value.trim(),u=auth.currentUser;if(!name){gsay("দোকানের নাম লিখুন।");return}
+  fs.doc("shops/"+u.uid).set({name,address:"",phone:""}).then(()=>enter(u)).catch(x=>gsay(why(x)))};
+async function leave(){
+  const done=await Promise.race([fs.waitForPendingWrites().then(()=>true),new Promise(r=>setTimeout(()=>r(false),4000))]);
+  if(!done&&!confirm("কিছু হিসাব এখনো ইন্টারনেটে জমা হয়নি। লগআউট করলে সেগুলো হারাবে। তবুও লগআউট করবেন?"))return;
+  await auth.signOut();try{await fs.terminate();await fs.clearPersistence()}catch(e){}location.reload();
+}
+$("logout").onclick=$("gOut").onclick=leave;
+
+async function findShop(u){
+  try{const id=await lookShop(u);try{id?localStorage.setItem("shop_"+u.uid,id):localStorage.removeItem("shop_"+u.uid)}catch(e){}return id}
+  catch(e){let saved=null;try{saved=localStorage.getItem("shop_"+u.uid)}catch(x){}if(saved&&e.code==="unavailable")return saved;throw e}
+}
+async function lookShop(u){
+  if((await fs.doc("shops/"+u.uid).get()).exists)return u.uid;
+  const inv=await fs.doc("invites/"+u.email).get();
+  return inv.exists&&u.emailVerified?inv.data().shop:null;
+}
+let started=false;
+async function enter(u){
+  gsay("লোড হচ্ছে…");
+  try{sid=await findShop(u)}catch(e){gsay(why(e));$("shopBox").hidden=false;return}
+  if(!sid){gsay("");$("loginBox").hidden=true;$("shopBox").hidden=false;return}
+  if(started)return;started=true;
+  isOwner=sid===u.uid;db=shopDb(sid);
+  $("gate").hidden=true;$("app").hidden=false;$("shopSet").hidden=!isOwner;$("save").disabled=false;
+  timer=setTimeout(()=>say("slow"),10000);
+  fs.doc("shops/"+sid).onSnapshot(d=>{if(!d.exists)return;shop=d.data();document.querySelector("#app h1").textContent=shop.name;
+    if(!$("shopSet").contains(document.activeElement)){$("sName").value=shop.name;$("sAddr").value=shop.address||"";$("sPhone").value=shop.phone||""}},fail);
+  watchDay();
+  db.collection("sales").where("paid","==",false).limit(1000).onSnapshot(q=>{dueRows=rows(q);render()},fail);
+  db.collection("items").limit(500).onSnapshot(q=>{items=rows(q);if(!q.metadata.fromCache)itemsReady=true;chips()},fail);
+  db.doc("menu/main").onSnapshot(d=>{
+    if(pending)return;
+    if(d.exists){menuDoc=d.data().cats;menuReady=true}else if(!d.metadata.fromCache){menuReady=true}
+    chips();
+  },fail);
+  if(isOwner)fs.collection("shops/"+sid+"/members").onSnapshot(q=>{
+    $("mList").replaceChildren(...q.docs.map(d=>{const li=el("li",null,"xrow");
+      li.append(el("span",d.id,"nm"),btn("বাদ দিন","danger",()=>{if(!confirm(d.id+" কে বাদ দেবেন?"))return;const b=fs.batch();b.delete(d.ref);b.delete(fs.doc("invites/"+d.id));b.commit().catch(fail)}));return li}));
+  },fail);
+}
+auth.onAuthStateChanged(u=>{
+  if(!u){$("loginBox").hidden=false;$("shopBox").hidden=true;$("gate").hidden=false;$("app").hidden=true;return}
+  $("loginBox").hidden=true;enter(u);
+});
+
+/* owner: shop details and staff */
+$("sSave").onclick=()=>{const name=$("sName").value.trim();if(!name)return;fs.doc("shops/"+sid).set({name,address:$("sAddr").value.trim(),phone:$("sPhone").value.trim()}).then(()=>alert("সেভ হয়েছে")).catch(e=>alert(why(e)))};
+$("mAdd").onclick=()=>{const m=$("mEmail").value.trim().toLowerCase();if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(m)){alert("Email ঠিকমতো লিখুন।");return}
+  const b=fs.batch();b.set(fs.doc("shops/"+sid+"/members/"+m),{ts:Date.now()});b.set(fs.doc("invites/"+m),{shop:sid});
+  b.commit().then(()=>{$("mEmail").value=""}).catch(()=>alert("যোগ করা গেল না। এই email হয়তো অন্য দোকানে যুক্ত আছে।"))};
+
+/* backup */
+const PARTS=["sales","expenses","items","menu"];
+$("bkDown").onclick=async()=>{try{const out={};for(const c of PARTS){const q=await fs.collection("shops/"+sid+"/"+c).get();out[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}
+  await dls.save({filename:"backup "+today()+".json",data:new Blob([JSON.stringify(out)],{type:"application/json"})})}catch(e){alert(why(e))}};
+$("bkUp").onchange=async()=>{const f=$("bkUp").files[0];if(!f)return;
+  try{const data=JSON.parse(await f.text()),all=PARTS.flatMap(c=>Object.entries(data[c]||{}).map(([id,v])=>[c+"/"+id,v]));
+    if(!all.length){alert("ফাইলে কিছু পাওয়া যায়নি।");return}
+    if(!confirm(all.length+" টা রেকর্ড আনবেন? একই রেকর্ড থাকলে বদলে যাবে।"))return;
+    for(let i=0;i<all.length;i+=400){const b=fs.batch();all.slice(i,i+400).forEach(([p,v])=>b.set(fs.doc("shops/"+sid+"/"+p),v));await b.commit()}
+    alert("আনা হয়েছে।");
+  }catch(e){alert(why(e))}finally{$("bkUp").value=""}};
+
+/* printers: saved on this device */
+let printers=[],chosen=0;
+try{const p=JSON.parse(localStorage.getItem("printers"));if(p){printers=p.list;chosen=p.chosen}}catch(e){}
+const keep=()=>{try{localStorage.setItem("printers",JSON.stringify({list:printers,chosen}))}catch(e){}};
+const printer=()=>printers[chosen]||{name:"PDF",width:58,type:"pdf"};
+function drawPrinters(){
+  $("prList").replaceChildren(...printers.map((p,i)=>{const row=el("div",null,"xrow"),b=btn(p.name+" · "+p.width+"mm","nm",()=>{chosen=i;keep();drawPrinters()});
+    b.setAttribute("aria-pressed",i===chosen);row.append(b,btn("✕","danger",()=>{printers.splice(i,1);chosen=0;keep();drawPrinters()}));return row}));
+}
+$("prAdd").onclick=()=>{const type=$("prType").value;printers.push({name:$("prName").value.trim()||$("prType").selectedOptions[0].textContent,width:Number($("prWidth").value),type});chosen=printers.length-1;$("prName").value="";keep();drawPrinters()};
+drawPrinters();
+
+function receiptCanvas(sub,rows,width){
+  const W=width===80?576:384,c=document.createElement("canvas"),x=c.getContext("2d"),ops=[];let y=8;
+  const font=(b,z)=>(b?"700 ":"500 ")+z+'px "Hind Siliguri",sans-serif';
+  const wrap=(t,max,f)=>{x.font=f;const out=[""];for(const ch of String(t).split(/(\s+)/)){const i=out.length-1;if(out[i]&&x.measureText(out[i]+ch).width>max)out.push(ch.trimStart());else out[i]+=ch}return out};
+  const line=(t,px,f,align)=>{const at=y;ops.push(()=>{x.font=f;x.textAlign=align;x.fillText(t,px,at,W)})};
+  const center=(t,f,h)=>{if(t)wrap(t,W,f).forEach(l=>{y+=h;line(l,W/2,f,"center")})};
+  const rule=()=>{y+=10;const at=y;ops.push(()=>x.fillRect(0,at,W,2));y+=4};
+  center(shop.name,font(true,34),40);center(shop.address,font(false,22),28);center(shop.phone,font(false,22),28);center(sub,font(false,22),30);rule();
+  rows.forEach(([name,mid,tk,bold])=>{const f=font(bold,26),ls=wrap(name,mid?W:W*.65,f);
+    ls.forEach(l=>{y+=32;line(l,0,f,"left")});if(mid){y+=30;line(mid,0,font(false,22),"left")}line(String(tk),W,f,"right")});
+  rule();center("ধন্যবাদ",font(false,24),32);
+  c.width=W;c.height=y+48;x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";ops.forEach(o=>o());return c;
+}
+/* ESC/POS raster in bands, so Bangla prints as a picture */
+function escpos(c){
+  const w=c.width,h=c.height,p=c.getContext("2d").getImageData(0,0,w,h).data,bw=w/8,out=[27,64];
+  for(let top=0;top<h;top+=128){const n=Math.min(128,h-top);out.push(29,118,48,0,bw&255,bw>>8,n&255,n>>8);
+    for(let y=top;y<top+n;y++)for(let b=0;b<bw;b++){let v=0;for(let k=0;k<8;k++){const i=(y*w+b*8+k)*4;if(p[i]+p[i+1]+p[i+2]<420)v|=128>>k}out.push(v)}}
+  out.push(10,10,10);return new Uint8Array(out);
+}
+const BT=["000018f0-0000-1000-8000-00805f9b34fb","0000ff00-0000-1000-8000-00805f9b34fb","0000ffe0-0000-1000-8000-00805f9b34fb","49535343-fe7d-4ae5-8fa9-9fafd205e455","e7810a71-73ae-499d-8c15-faa9aef0c3f2"];
+let btDev=null,usbDev=null;
+async function btSend(bytes){
+  if(!navigator.bluetooth)throw new Error("nosupport");
+  if(!btDev)btDev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BT});
+  const g=btDev.gatt.connected?btDev.gatt:await btDev.gatt.connect();
+  let ch=null;for(const sv of await g.getPrimaryServices()){ch=(await sv.getCharacteristics()).find(k=>k.properties.write||k.properties.writeWithoutResponse);if(ch)break}
+  if(!ch)throw new Error("nochannel");
+  for(let i=0;i<bytes.length;i+=100){const part=bytes.slice(i,i+100);
+    if(ch.properties.write)await ch.writeValueWithResponse(part);else{await ch.writeValueWithoutResponse(part);await new Promise(r=>setTimeout(r,20))}}
+}
+async function usbSend(bytes){
+  if(!navigator.usb)throw new Error("nosupport");
+  if(!usbDev)usbDev=await navigator.usb.requestDevice({filters:[]});
+  await usbDev.open();if(!usbDev.configuration)await usbDev.selectConfiguration(1);
+  for(const f of usbDev.configuration.interfaces){const out=f.alternate.endpoints.find(e=>e.direction==="out"&&e.type==="bulk");
+    if(out){await usbDev.claimInterface(f.interfaceNumber);await usbDev.transferOut(out.endpointNumber,bytes);await usbDev.close();return}}
+  throw new Error("nochannel");
+}
+async function printReceipt(day,sub,rows){
+  const p=printer(),file="Receipt "+day;
+  try{
+    await document.fonts.load('700 26px "Hind Siliguri"',"অ");await document.fonts.load('500 26px "Hind Siliguri"',"অ");
+    const c=receiptCanvas(sub,rows,p.width);
+    if(p.type==="bt")await btSend(escpos(c));
+    else if(p.type==="usb")await usbSend(escpos(c));
+    else if(p.type==="system"){const img=new Image();img.src=c.toDataURL();await img.decode();$("printArea").replaceChildren(img);
+      let st=$("pageSize");if(!st){st=el("style");st.id="pageSize";document.head.append(st)}st.textContent="@page{size:"+p.width+"mm auto;margin:0}";window.print()}
+    else if(p.type==="share"){const blob=await new Promise(r=>c.toBlob(r)),f=new File([blob],file+".png",{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else await dls.save({filename:f.name,data:blob})}
+    else{const h=p.width*c.height/c.width,pdf=new jspdf.jsPDF({unit:"mm",format:[p.width,h],orientation:h<p.width?"landscape":"portrait"});pdf.addImage(c,"PNG",0,0,p.width,h);await dls.save({filename:file+".pdf",data:pdf.output("blob")})}
+  }catch(e){if(e&&(e.name==="AbortError"||e.name==="NotFoundError"))return;btDev=usbDev=null;
+    alert("প্রিন্ট হয়নি। প্রিন্টার চালু আছে কিনা দেখুন, অথবা অন্য সংযোগ (ছবি শেয়ার) বেছে নিন।")}
+}
+$("prTest").onclick=()=>printReceipt(today(),"টেস্ট প্রিন্ট",[["Milk Tea","2 × 20",40],["মোট","",40,true]]);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body></html>
