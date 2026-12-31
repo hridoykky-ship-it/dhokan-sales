@@ -3162,7 +3162,7 @@ async function checkTrx(o){
 }
 function priceWarn(o){
   if(!menuReady)return "";const all=current().flatMap(c=>c.i);
-  const bad=o.lines.filter(l=>{const m=all.find(x=>same(x.n,l.item));return !m||m.p!==l.price||!(l.qty>0)});
+  const bad=o.lines.filter(l=>!all.some(x=>same(x.n,l.item)&&x.p===l.price)||!(Number.isInteger(l.qty)&&l.qty>0));
   const food=r(o.lines.reduce((a,l)=>a+l.qty*l.price,0));
   return bad.length||food!==o.sub?"⚠️ দাম মেনুর সাথে মিলছে না: "+(bad.map(l=>l.item).join(", ")||"মোট অঙ্ক"):"";
 }
@@ -3175,6 +3175,8 @@ async function decide(o,change,sale){
   webBusy=false;
 }
 function accept(o,eta){
+  if(!menuReady||!(menuDoc||itemsReady)){alert("মেনু এখনো লোড হয়নি। একটু পরে আবার চাপুন।");return}
+  if(priceWarn(o)){alert("এই অর্ডারের দাম মেনুর সাথে মেলে না, তাই Accept করা যাবে না। Reject করে কাস্টমারকে ফোন করুন।");return}
   if(o.pay==="bkash"&&!confirm("bKash অ্যাপে "+o.total+" TK আর TrxID "+o.trx+" মিলিয়েছেন?"))return;
   const day=today(),paid=o.pay==="bkash",lines=o.lines.map(l=>({item:l.item,qty:l.qty,price:l.price}));
   if(o.fee)lines.push({item:"ডেলিভারি চার্জ",qty:1,price:o.fee});
@@ -3212,8 +3214,9 @@ function drawWeb(){
     const yes=el("div",null,"acts");yes.append(el("span","Accept, কত মিনিটে:"));
     [20,30,45].forEach(m=>yes.append(btn(m+" মি","primary",()=>accept(o,m))));
     const no=el("div",null,"acts"),sel=el("select");sel.style.width="auto";sel.setAttribute("aria-label","বাতিলের কারণ");
-    ["আইটেম শেষ","TrxID মেলেনি","ডেলিভারি এলাকার বাইরে","এখন খুব ব্যস্ত","কাস্টমারকে পাওয়া যায়নি"].forEach(t=>sel.append(el("option",t)));
+    ["আইটেম শেষ","TrxID মেলেনি","ডেলিভারি এলাকার বাইরে","এখন খুব ব্যস্ত","কাস্টমারকে পাওয়া যায়নি","দাম মেলেনি"].forEach(t=>sel.append(el("option",t)));
     sel.value=reasonPick[o.id]||"আইটেম শেষ";sel.onchange=()=>{reasonPick[o.id]=sel.value;sel.blur()};
+    if(priceWarn(o))yes.replaceChildren(el("b","দাম মেলেনি, তাই Accept বন্ধ। Reject করুন।"));
     no.append(sel,btn("Reject","danger",()=>reject(o)));li.append(yes,no);return li;
   }),...done.map(o=>{const li=el("li");
     li.append(el("span","#"+o.no+" · "+o.name+" · "+o.total+" TK · "+(o.status==="accepted"?"✅ গ্রহণ ("+o.eta+" মি)":"✖ বাতিল: "+o.reason)));if(o.status==="accepted"&&o.type==="delivery"){const a=el("div",null,"acts");a.append(btn("ডেলিভারি ম্যানকে WhatsApp","primary",()=>sendRider(o)));li.append(a)}
@@ -3226,13 +3229,26 @@ $("mAdd").onclick=()=>{const m=$("mEmail").value.trim().toLowerCase();if(!/^[^@\
 
 /* backup */
 const PARTS=["sales","expenses","items","menu"];
-$("bkDown").onclick=async()=>{try{const out={};for(const c of PARTS){const q=await fs.collection("shops/"+sid+"/"+c).get();out[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}
-  await dls.save({filename:"backup "+today()+".json",data:new Blob([JSON.stringify(out)],{type:"application/json"})})}catch(e){alert(why(e))}};
+const SHOPKEYS=["name","address","phone","bkash","areas","charge","min","open","close","rider"];
+/* full backup: settings, sales, expenses, menu and the online order log */
+async function saveBackup(prefix){
+  const out={version:2,made:new Date().toISOString(),shop:(await fs.doc("shops/"+sid).get()).data()};
+  for(const c of [...PARTS,"online"]){const q=await fs.collection("shops/"+sid+"/"+c).get();out[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}
+  await dls.save({filename:prefix+" "+today()+".json",data:new Blob([JSON.stringify(out)],{type:"application/json"})});
+}
+$("bkDown").onclick=async()=>{try{await saveBackup("backup")}catch(e){alert(why(e))}};
+const plain=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
+function goodShop(s){return plain(s)&&typeof s.name==="string"&&!!s.name.trim()&&["address","phone","bkash","rider"].every(k=>s[k]===undefined||typeof s[k]==="string")&&["charge","min","open","close"].every(k=>s[k]===undefined||(typeof s[k]==="number"&&s[k]>=0))&&(s.areas===undefined||(Array.isArray(s.areas)&&s.areas.every(a=>typeof a==="string")))}
 $("bkUp").onchange=async()=>{const f=$("bkUp").files[0];if(!f)return;
-  try{const data=JSON.parse(await f.text()),all=PARTS.flatMap(c=>Object.entries(data[c]||{}).map(([id,v])=>[c+"/"+id,v]));
-    if(!all.length){alert("ফাইলে কিছু পাওয়া যায়নি।");return}
-    if(!confirm(all.length+" টা রেকর্ড আনবেন? একই রেকর্ড থাকলে বদলে যাবে।"))return;
+  try{let data;try{data=JSON.parse(await f.text())}catch(e){alert("এটা ঠিক ব্যাকআপ ফাইল না।");return}
+    if(!plain(data)||PARTS.some(c=>data[c]!==undefined&&(!plain(data[c])||Object.entries(data[c]).some(([id,v])=>!id||id.includes("/")||!plain(v))))){alert("ফাইলটা নষ্ট বা অন্য ধরনের। কিছু বদলানো হয়নি।");return}
+    const all=PARTS.flatMap(c=>Object.entries(data[c]||{}).map(([id,v])=>[c+"/"+id,v]));
+    if(!all.length&&!goodShop(data.shop)){alert("ফাইলে কিছু পাওয়া যায়নি।");return}
+    if(!confirm(all.length+" টা রেকর্ড আনবেন? একই রেকর্ড থাকলে বদলে যাবে।\nতার আগে এখনকার হিসাবের একটা ব্যাকআপ ডাউনলোড হবে।"))return;
+    await saveBackup("before-restore");
     for(let i=0;i<all.length;i+=400){const b=fs.batch();all.slice(i,i+400).forEach(([p,v])=>b.set(fs.doc("shops/"+sid+"/"+p),v));await b.commit()}
+    if(goodShop(data.shop)&&confirm("দোকানের সেটিংসও আনবেন? ("+data.shop.name+")\nনাম, bKash নম্বর, এলাকা, চার্জ, সময় বদলে যাবে।")){
+      document.activeElement.blur();const next={...shop};SHOPKEYS.forEach(k=>{if(data.shop[k]!==undefined)next[k]=data.shop[k]});await fs.doc("shops/"+sid).set(next)}
     alert("আনা হয়েছে।");
   }catch(e){alert(why(e))}finally{$("bkUp").value=""}};
 

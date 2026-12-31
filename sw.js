@@ -1,6 +1,6 @@
-const C="dhokan-7";
+const C="dhokan-9";
 self.addEventListener("install",()=>self.skipWaiting());
-self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("dhokan-")&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);
   const ok=u.origin===location.origin||/(^|\.)(gstatic\.com|fonts\.googleapis\.com|cdnjs\.cloudflare\.com)$/.test(u.hostname);
