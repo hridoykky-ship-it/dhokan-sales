@@ -461,7 +461,7 @@ const periodBlocks=()=>[{rows:periodStats().map(([a,b])=>[a,"",b])},{head:T("top
 function receipt(s){
   const rows=lines(s).map(l=>[l.item,l.qty+" × "+l.price,r(l.qty*l.price)]);
   if(s.disc)rows.push([T("subTotal"),"",sub(s)],[T("disc"),"","−"+s.disc]);
-  rows.push([T("total"),"",total(s),true],[T("sGot"),"",got(s)]);
+  rows.push([T("total"),"",total(s),true],s.given>total(s)?[T("given"),"",s.given]:[T("sGot"),"",got(s)]);
   if(due(s)>0)rows.push([T("sDue"),"",due(s),true]);
   if(s.given>total(s))rows.push([T("back"),"",r(s.given-total(s))]);
   printReceipt(s.day,[s.day,s.table&&T("table")+" "+s.table,s.who].filter(Boolean).join(" · "),rows);
@@ -824,7 +824,7 @@ function drawPrinters(){
 $("prAdd").onclick=()=>{const type=$("prType").value;printers.push({name:$("prName").value.trim()||$("prType").selectedOptions[0].textContent,width:Number($("prWidth").value),type});chosen=printers.length-1;$("prName").value="";keep();drawPrinters()};
 drawPrinters();
 
-function receiptCanvas(sub,rows,width){
+function receiptCanvas(sub,rows,width,k){
   const W=width===80?576:384,c=document.createElement("canvas"),x=c.getContext("2d"),ops=[];let y=8;
   const font=(b,z)=>(b?"700 ":"500 ")+z+'px "Hind Siliguri",sans-serif';
   const wrap=(t,max,f)=>{x.font=f;const out=[""];for(const ch of String(t).split(/(\s+)/)){const i=out.length-1;if(out[i]&&x.measureText(out[i]+ch).width>max)out.push(ch.trimStart());else out[i]+=ch}return out};
@@ -835,7 +835,7 @@ function receiptCanvas(sub,rows,width){
   rows.forEach(([name,mid,tk,bold])=>{const f=font(bold,26),ls=wrap(name,mid?W-32:W*.6,f);
     ls.forEach(l=>{y+=32;line(l,16,f,"left")});if(mid){y+=30;line(mid,16,font(false,22),"left")}line(String(tk),W-16,f,"right")});
   rule();center("ধন্যবাদ",font(false,24),32);
-  c.width=W;c.height=y+48;x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";ops.forEach(o=>o());return c;
+  c.width=W*k;c.height=(y+48)*k;x.scale(k,k);x.fillStyle="#fff";x.fillRect(0,0,W,y+48);x.fillStyle="#000";ops.forEach(o=>o());return c;
 }
 /* ESC/POS raster in bands, so Bangla prints as a picture */
 function escpos(c){
@@ -867,7 +867,7 @@ async function printReceipt(day,sub,rows){
   const p=printer(),file="Receipt "+day;
   try{
     await document.fonts.load('700 26px "Hind Siliguri"',"অ");await document.fonts.load('500 26px "Hind Siliguri"',"অ");
-    const c=receiptCanvas(sub,rows,p.width);
+    const c=receiptCanvas(sub,rows,p.width,p.type==="bt"||p.type==="usb"?1:3);
     if(p.type==="bt")await btSend(escpos(c));
     else if(p.type==="usb")await usbSend(escpos(c));
     else if(p.type==="system"){const img=new Image();img.src=c.toDataURL();await img.decode();$("printArea").replaceChildren(img);
