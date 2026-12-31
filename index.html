@@ -170,6 +170,7 @@ body{margin:0}
 </div>
 <h1>Dhokan Sales</h1>
 <p id="msg" role="status"></p>
+<section class="card" id="webBox" hidden><h2 id="webH"></h2><button type="button" id="webMute"></button><ul id="webList"></ul></section>
 <form id="f">
   <b class="wide np" id="editNote" hidden></b>
   <div class="wide"><small data-t="menu"></small><div class="chips" id="fav"></div><div class="chips cats" id="cats"></div><div class="chips items" id="chips"></div><div id="oAdd" hidden><input id="oName" maxlength="60" data-p="oNamePh"><input id="oPrice" inputmode="decimal" data-p="oPricePh"><button type="button" id="oBtn" data-t="add"></button></div></div>
@@ -198,7 +199,6 @@ body{margin:0}
 </div>
 <label><span data-t="collectBy"></span><select id="cm"><option value="cash">Cash</option><option value="bkash">bKash</option><option value="nagad">Nagad</option></select></label>
 <section id="cust" class="card" hidden></section>
-<section class="card" id="webBox" hidden><h2>আজকের অনলাইন অর্ডার</h2><ul id="webList"></ul></section>
 <ul id="list"></ul>
 <section class="card" aria-labelledby="npH"><h2 id="npH"></h2><table><thead><tr><th data-t="item"></th><th data-t="qty"></th><th data-t="tk"></th></tr></thead><tbody id="npBody"></tbody><tfoot id="npFoot"></tfoot></table></section>
 <section class="card" aria-labelledby="pdH"><h2 id="pdH"></h2><table><thead><tr><th data-t="item"></th><th data-t="qty"></th><th data-t="tk"></th></tr></thead><tbody id="pdBody"></tbody><tfoot id="pdFoot"></tfoot></table></section>
@@ -474,7 +474,7 @@ function receipt(s){
   rows.push([T("total"),"",total(s),true],s.given>total(s)?[T("given"),"",s.given]:[T("sGot"),"",got(s)]);
   if(due(s)>0)rows.push([T("sDue"),"",due(s),true]);
   if(s.given>total(s))rows.push([T("back"),"",r(s.given-total(s))]);
-  printReceipt(s.day,[s.day,s.table&&T("table")+" "+s.table,s.who].filter(Boolean).join(" · "),rows);
+  printReceipt(s.day,[s.no&&"#"+s.no,s.day,s.table&&T("table")+" "+s.table,s.who].filter(Boolean).join(" · "),rows);
 }
 
 function report(key,paid,label){
@@ -522,7 +522,7 @@ function render(){
   if(!rows.length){list.append(el("li",T(mode==="day"?"noDay":"noDue"),"empty"));return}
   rows.forEach(s=>{
     const li=el("li",null,"order"),tt=total(s);
-    const head=[s.table&&T("table")+" "+s.table,s.who,s.day].filter(Boolean).join(" · ");
+    const head=[s.no&&"অনলাইন #"+s.no,s.table&&T("table")+" "+s.table,s.who,s.day].filter(Boolean).join(" · ");
     li.append(el("small",head));
     lines(s).forEach(l=>li.append(el("div",l.qty+" × "+l.item+" | "+T("each")+": "+l.price+" TK | "+r(l.qty*l.price)+" TK")));
     if(s.disc)li.append(el("div",T("disc")+": "+s.disc+" TK"));
@@ -788,14 +788,14 @@ async function enter(u){
     if(!$("shopSet").contains(document.activeElement)){$("sName").value=shop.name;$("sAddr").value=shop.address||"";$("sPhone").value=shop.phone||"";
       $("oBk").value=shop.bkash||"";$("oAreas").value=(shop.areas||[]).join("\n");$("oFee").value=shop.charge??30;$("oMin").value=shop.min??50;$("oOpen").value=shop.open??9;$("oClose").value=shop.close??22}},fail);
   $("oLink").value=new URL("order.html?s="+sid,location.href).href;
-  db.collection("online").where("day","==",today()).onSnapshot(q=>drawWeb(rows(q)),fail);
+  watchWeb();
   watchDay();
   db.collection("sales").where("paid","==",false).limit(1000).onSnapshot(q=>{dueRows=rows(q);render()},fail);
   db.collection("items").limit(500).onSnapshot(q=>{items=rows(q);if(!q.metadata.fromCache)itemsReady=true;chips()},fail);
   db.doc("menu/main").onSnapshot(d=>{
     if(pending)return;
     if(d.exists){menuDoc=d.data().cats;menuReady=true}else if(!d.metadata.fromCache){menuReady=true}
-    chips();publish();
+    chips();publish();drawWeb();
   },fail);
   if(isOwner)fs.collection("shops/"+sid+"/members").onSnapshot(q=>{
     $("mList").replaceChildren(...q.docs.map(d=>{const li=el("li",null,"xrow");
@@ -815,19 +815,91 @@ $("sSave").onclick=()=>{const name=$("sName").value.trim();if(!name)return;
   fs.doc("shops/"+sid).set(shop).then(()=>{publish();alert("সেভ হয়েছে")}).catch(e=>alert(why(e)))};
 $("oShare").onclick=async()=>{const url=$("oLink").value;try{if(navigator.share)await navigator.share({title:shop.name,url});else{await navigator.clipboard.writeText(url);alert("লিংক কপি হয়েছে")}}catch(e){}};
 /* the public copy customers see: shop details and menu only, never sales */
+let published="";
 function publish(){
   if(!isOwner||!menuReady||!(menuDoc||itemsReady)||shop.charge===undefined)return;
   const menu=current().map(c=>({n:label(c),i:c.i.map(o=>({n:o.n,p:o.p}))})).filter(c=>c.i.length);
-  fs.doc("public/"+sid).set({name:shop.name,phone:shop.phone||"",address:shop.address||"",bkash:shop.bkash||"",areas:shop.areas||[],charge:shop.charge,min:shop.min,open:shop.open,close:shop.close,menu}).catch(fail);
+  const body={name:shop.name,phone:shop.phone||"",address:shop.address||"",bkash:shop.bkash||"",areas:shop.areas||[],charge:shop.charge,min:shop.min,open:shop.open,close:shop.close,menu},json=JSON.stringify(body);
+  if(json===published)return;published=json;
+  fs.doc("public/"+sid).set(body).catch(e=>{published="";fail(e)});
 }
-function drawWeb(list){
-  $("webBox").hidden=!list.length;
-  $("webList").replaceChildren(...list.sort((a,b)=>b.no-a.no).map(o=>{const li=el("li");
-    li.append(el("b","#"+o.no+" · "+o.name+" · "+o.phone),el("div",o.type==="delivery"?"ডেলিভারি: "+o.area+", "+o.address:"দোকানে, টেবিল "+o.table));
-    o.lines.forEach(l=>li.append(el("div",l.qty+" × "+l.item+" | "+r(l.qty*l.price)+" TK")));
-    li.append(el("div","মোট "+o.total+" TK"+(o.fee?" (চার্জ "+o.fee+")":"")+" · "+(o.pay==="bkash"?"bKash TrxID: "+o.trx:"কাউন্টারে দেবে")));
-    if(o.note)li.append(el("small","অনুরোধ: "+o.note));return li}));
+let webNew=[],webToday=[],trxSeen={},reasonPick={},known=null,audio=null,mute=false,webBusy=false;
+try{mute=localStorage.getItem("mute")==="1"}catch(e){}
+function beep(){
+  if(mute||!audio)return;
+  [0,.25,.5].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime+t;o.frequency.value=880;g.gain.value=.4;o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+.15)});
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
 }
+/* browsers only allow sound after the first tap */
+document.addEventListener("pointerdown",()=>{try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}});
+setInterval(()=>{if(webNew.length)beep()},12000);
+function watchWeb(){
+  db.collection("online").where("status","==","new").onSnapshot(q=>{
+    const list=rows(q);if(known&&list.some(o=>!known.has(o.id)))beep();else if(!known&&list.length)beep();
+    known=new Set(list.map(o=>o.id));webNew=list;list.forEach(checkTrx);drawWeb();
+  },fail);
+  db.collection("online").where("day","==",today()).onSnapshot(q=>{webToday=rows(q);drawWeb()},fail);
+}
+async function checkTrx(o){
+  if(!o.trx||trxSeen[o.id]!==undefined)return;trxSeen[o.id]="";
+  try{const q=await db.collection("online").where("trx","==",o.trx).get(),other=rows(q).find(x=>x.id!==o.id);
+    if(other){trxSeen[o.id]="⚠️ এই TrxID আগে অর্ডার #"+other.no+" ("+other.day+")-এ ব্যবহার হয়েছে";drawWeb()}}catch(e){delete trxSeen[o.id]}
+}
+function priceWarn(o){
+  if(!menuReady)return "";const all=current().flatMap(c=>c.i);
+  const bad=o.lines.filter(l=>{const m=all.find(x=>same(x.n,l.item));return !m||m.p!==l.price||!(l.qty>0)});
+  const food=r(o.lines.reduce((a,l)=>a+l.qty*l.price,0));
+  return bad.length||food!==o.sub?"⚠️ দাম মেনুর সাথে মিলছে না: "+(bad.map(l=>l.item).join(", ")||"মোট অঙ্ক"):"";
+}
+async function decide(o,change,sale){
+  if(webBusy)return;webBusy=true;
+  const ref=fs.doc("shops/"+sid+"/online/"+o.id);
+  try{await fs.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists||d.data().status!=="new")throw new Error("done");
+      tx.update(ref,change);if(sale)tx.set(fs.doc("shops/"+sid+"/sales/web_"+o.id),sale)})}
+  catch(e){alert(e.message==="done"?"অর্ডারটা আগেই অন্য কেউ দেখেছে।":"করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।")}
+  webBusy=false;
+}
+function accept(o,eta){
+  if(o.pay==="bkash"&&!confirm("bKash অ্যাপে "+o.total+" TK আর TrxID "+o.trx+" মিলিয়েছেন?"))return;
+  const day=today(),paid=o.pay==="bkash",lines=o.lines.map(l=>({item:l.item,qty:l.qty,price:l.price}));
+  if(o.fee)lines.push({item:"ডেলিভারি চার্জ",qty:1,price:o.fee});
+  const pays=paid?[{a:o.total,m:"bkash",day}]:[];
+  decide(o,{status:"accepted",eta,decidedAt:Date.now()},{lines,disc:0,table:o.table||"",who:o.name+" "+o.phone,pays,payDays:paid?[day]:[],given:paid?o.total:null,paid,day,ts:Date.now(),no:o.no,trx:o.trx||""});
+}
+function reject(o){
+  const reason=reasonPick[o.id]||"আইটেম শেষ";
+  if(!confirm("অর্ডার #"+o.no+" বাতিল করবেন? কারণ: "+reason+(o.pay==="bkash"?"\nটাকা পেয়ে থাকলে কাস্টমারকে ফেরত দিতে হবে।":"")))return;
+  decide(o,{status:"rejected",reason,decidedAt:Date.now()});
+}
+function webCard(o){
+  const li=el("li");
+  li.append(el("b","#"+o.no+" · "+o.name+" · "));
+  const call=el("a",o.phone);call.href="tel:"+o.phone;li.append(call);
+  li.append(el("div",o.type==="delivery"?"ডেলিভারি: "+o.area+", "+o.address:"দোকানে, টেবিল "+o.table));
+  o.lines.forEach(l=>li.append(el("div",l.qty+" × "+l.item+" | "+r(l.qty*l.price)+" TK")));
+  li.append(el("div","মোট "+o.total+" TK"+(o.fee?" (চার্জ "+o.fee+")":"")+" · "+(o.pay==="bkash"?"bKash TrxID: "+o.trx:"কাউন্টারে দেবে")));
+  if(o.note)li.append(el("div","অনুরোধ: "+o.note));
+  return li;
+}
+function drawWeb(){
+  if(document.activeElement&&$("webList").contains(document.activeElement)&&document.activeElement.tagName==="SELECT")return;
+  const done=webToday.filter(o=>o.status!=="new").sort((a,b)=>b.no-a.no);
+  $("webBox").hidden=!webNew.length&&!done.length;
+  $("webH").textContent="অনলাইন অর্ডার"+(webNew.length?" · নতুন "+webNew.length+"টা":"");
+  $("webMute").textContent=mute?"🔇 শব্দ বন্ধ":"🔔 শব্দ চালু";
+  $("webList").replaceChildren(...[...webNew].sort((a,b)=>(a.day+String(a.no).padStart(5,"0")).localeCompare(b.day+String(b.no).padStart(5,"0"))).map(o=>{
+    const li=webCard(o);
+    [trxSeen[o.id],priceWarn(o),o.day!==today()?"⚠️ "+o.day+" তারিখের অর্ডার":""].filter(Boolean).forEach(w=>{const d=el("div",null,"np");d.append(el("b",w));li.append(d)});
+    const yes=el("div",null,"acts");yes.append(el("span","Accept, কত মিনিটে:"));
+    [20,30,45].forEach(m=>yes.append(btn(m+" মি","primary",()=>accept(o,m))));
+    const no=el("div",null,"acts"),sel=el("select");sel.style.width="auto";sel.setAttribute("aria-label","বাতিলের কারণ");
+    ["আইটেম শেষ","TrxID মেলেনি","ডেলিভারি এলাকার বাইরে","এখন খুব ব্যস্ত","কাস্টমারকে পাওয়া যায়নি"].forEach(t=>sel.append(el("option",t)));
+    sel.value=reasonPick[o.id]||"আইটেম শেষ";sel.onchange=()=>{reasonPick[o.id]=sel.value;sel.blur()};
+    no.append(sel,btn("Reject","danger",()=>reject(o)));li.append(yes,no);return li;
+  }),...done.map(o=>{const li=el("li");
+    li.append(el("span","#"+o.no+" · "+o.name+" · "+o.total+" TK · "+(o.status==="accepted"?"✅ গ্রহণ ("+o.eta+" মি)":"✖ বাতিল: "+o.reason)));return li}));
+}
+$("webMute").onclick=()=>{mute=!mute;try{localStorage.setItem("mute",mute?"1":"0")}catch(e){}drawWeb();beep()};
 $("mAdd").onclick=()=>{const m=$("mEmail").value.trim().toLowerCase();if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(m)){alert("Email ঠিকমতো লিখুন।");return}
   const b=fs.batch();b.set(fs.doc("shops/"+sid+"/members/"+m),{ts:Date.now()});b.set(fs.doc("invites/"+m),{shop:sid});
   b.commit().then(()=>{$("mEmail").value=""}).catch(()=>alert("যোগ করা গেল না। এই email হয়তো অন্য দোকানে যুক্ত আছে।"))};
