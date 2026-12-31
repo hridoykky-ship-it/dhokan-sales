@@ -828,12 +828,12 @@ function receiptCanvas(sub,rows,width){
   const W=width===80?576:384,c=document.createElement("canvas"),x=c.getContext("2d"),ops=[];let y=8;
   const font=(b,z)=>(b?"700 ":"500 ")+z+'px "Hind Siliguri",sans-serif';
   const wrap=(t,max,f)=>{x.font=f;const out=[""];for(const ch of String(t).split(/(\s+)/)){const i=out.length-1;if(out[i]&&x.measureText(out[i]+ch).width>max)out.push(ch.trimStart());else out[i]+=ch}return out};
-  const line=(t,px,f,align)=>{const at=y;ops.push(()=>{x.font=f;x.textAlign=align;x.fillText(t,px,at,W)})};
-  const center=(t,f,h)=>{if(t)wrap(t,W,f).forEach(l=>{y+=h;line(l,W/2,f,"center")})};
-  const rule=()=>{y+=10;const at=y;ops.push(()=>x.fillRect(0,at,W,2));y+=4};
+  const line=(t,px,f,align)=>{const at=y;ops.push(()=>{x.font=f;x.textAlign=align;x.fillText(t,px,at,W-32)})};
+  const center=(t,f,h)=>{if(t)wrap(t,W-32,f).forEach(l=>{y+=h;line(l,W/2,f,"center")})};
+  const rule=()=>{y+=10;const at=y;ops.push(()=>x.fillRect(16,at,W-32,2));y+=4};
   center(shop.name,font(true,34),40);center(shop.address,font(false,22),28);center(shop.phone,font(false,22),28);center(sub,font(false,22),30);rule();
-  rows.forEach(([name,mid,tk,bold])=>{const f=font(bold,26),ls=wrap(name,mid?W:W*.65,f);
-    ls.forEach(l=>{y+=32;line(l,0,f,"left")});if(mid){y+=30;line(mid,0,font(false,22),"left")}line(String(tk),W,f,"right")});
+  rows.forEach(([name,mid,tk,bold])=>{const f=font(bold,26),ls=wrap(name,mid?W-32:W*.6,f);
+    ls.forEach(l=>{y+=32;line(l,16,f,"left")});if(mid){y+=30;line(mid,16,font(false,22),"left")}line(String(tk),W-16,f,"right")});
   rule();center("ধন্যবাদ",font(false,24),32);
   c.width=W;c.height=y+48;x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";ops.forEach(o=>o());return c;
 }
