@@ -3292,7 +3292,7 @@ $("mAdd").onclick=()=>{const m=$("mEmail").value.trim().toLowerCase();if(!/^[^@\
 
 /* backup */
 const PARTS=["sales","expenses","items","menu"];
-const SHOPKEYS=["name","address","phone","bkash","areas","charge","min","open","close","rider","lang","theme","tagline","foot","closed","offers","flags","logo"];
+const SHOPKEYS=["name","address","phone","bkash","areas","charge","min","open","close","rider","lang","theme","tagline","foot","closed","offers","flags","logo","quick"];
 /* full backup: settings, sales, expenses, menu and the online order log */
 async function saveBackup(prefix){
   const out={version:2,made:new Date().toISOString(),shop:(await fs.doc("shops/"+sid).get()).data()};
@@ -3301,7 +3301,7 @@ async function saveBackup(prefix){
 }
 $("bkDown").onclick=async()=>{try{await saveBackup("backup")}catch(e){alert(why(e))}};
 const plain=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
-function goodShop(s){return plain(s)&&typeof s.name==="string"&&!!s.name.trim()&&["address","phone","bkash","rider"].every(k=>s[k]===undefined||typeof s[k]==="string")&&["charge","min","open","close"].every(k=>s[k]===undefined||(typeof s[k]==="number"&&s[k]>=0))&&["lang","theme","tagline","foot","logo"].every(k=>s[k]===undefined||typeof s[k]==="string")&&(s.closed===undefined||typeof s.closed==="boolean")&&(s.flags===undefined||plain(s.flags))&&(s.offers===undefined||(Array.isArray(s.offers)&&s.offers.every(o=>plain(o)&&typeof o.title==="string"&&typeof o.price==="number"&&Array.isArray(o.items))))&&(s.areas===undefined||(Array.isArray(s.areas)&&s.areas.every(a=>typeof a==="string")))}
+function goodShop(s){return plain(s)&&typeof s.name==="string"&&!!s.name.trim()&&["address","phone","bkash","rider"].every(k=>s[k]===undefined||typeof s[k]==="string")&&["charge","min","open","close"].every(k=>s[k]===undefined||(typeof s[k]==="number"&&s[k]>=0))&&["lang","theme","tagline","foot","logo"].every(k=>s[k]===undefined||typeof s[k]==="string")&&(s.closed===undefined||typeof s.closed==="boolean")&&(s.flags===undefined||plain(s.flags))&&(s.quick===undefined||(Array.isArray(s.quick)&&s.quick.every(n=>typeof n==="string")))&&(s.offers===undefined||(Array.isArray(s.offers)&&s.offers.every(o=>plain(o)&&typeof o.title==="string"&&typeof o.price==="number"&&Array.isArray(o.items))))&&(s.areas===undefined||(Array.isArray(s.areas)&&s.areas.every(a=>typeof a==="string")))}
 $("bkUp").onchange=async()=>{const f=$("bkUp").files[0];if(!f)return;
   try{let data;try{data=JSON.parse(await f.text())}catch(e){alert(tr("এটা ঠিক ব্যাকআপ ফাইল না।"));return}
     if(!plain(data)||PARTS.some(c=>data[c]!==undefined&&(!plain(data[c])||Object.entries(data[c]).some(([id,v])=>!id||id.includes("/")||!plain(v))))){alert(tr("ফাইলটা নষ্ট বা অন্য ধরনের। কিছু বদলানো হয়নি।"));return}
@@ -3511,5 +3511,88 @@ const baseEdit=startEdit;startEdit=s=>{go("sell");baseEdit(s)};
 /* picking from the full menu lands on the sale form */
 $("fullList").addEventListener("click",e=>{if(e.target.closest("button"))go("sell")});
 go("sell");applyLang();
+
+/* ===== sell screen: suggestions while typing, own quick items, menu in a sheet ===== */
+Object.assign(EN,{"দ্রুত আইটেম":"Quick items","✎ সাজান":"✎ Edit","📖 মেনু থেকে বাছুন":"📖 Choose from menu","মেনু":"Menu","হয়ে গেছে":"Done","উপরে কোন আইটেম থাকবে":"Items shown on top","আইটেম খুঁজুন":"Find an item","সর্বোচ্চ ১২টা আইটেম রাখা যায়।":"You can keep up to 12 items.","কোনো আইটেম নেই। ✎ সাজান চেপে যোগ করুন।":"No items yet. Press ✎ Edit to add."});
+const css2=el("style");css2.textContent=`
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.qhead button{padding:3px 12px;font-size:13px}
+#fav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+#fav button{width:100%;min-width:0}
+#fav small{grid-column:1/-1}
+#menuBtn{width:100%;font-weight:700;padding:12px;margin-top:10px}
+.sug{display:flex;flex-direction:column;border:1px solid var(--accent);border-radius:12px;overflow:hidden;background:var(--card);margin-top:4px}
+.sug button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:11px 12px;color:var(--fg);font-size:16px}
+.sug button:last-child{border-bottom:0}
+#sheet{position:fixed;inset:0;z-index:20;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+#sheet>div{background:var(--card);width:100%;max-width:560px;max-height:85vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));animation:rise .28s ease both}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+#sheetBody{padding:2px;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+#sheetBody .items{max-height:none;overflow:visible}
+#qList button{display:flex;justify-content:space-between;width:100%;margin-bottom:6px}
+`;document.head.append(css2);
+
+const favBox=$("fav").parentElement,oldLabel=favBox.querySelector("small");oldLabel.hidden=true;
+const qhead=el("div",null,"qhead"),qEdit=btn("✎ সাজান","",()=>openSheet("quick"));qhead.append(el("b","দ্রুত আইটেম"),qEdit);
+const menuBtn=btn("📖 মেনু থেকে বাছুন","primary",()=>openSheet("menu"));menuBtn.id="menuBtn";
+favBox.insertBefore(qhead,$("fav"));$("fav").after(menuBtn);
+
+const sheet=el("div");sheet.id="sheet";sheet.hidden=true;
+const panel=el("div"),shead=el("div",null,"qhead"),stitle=el("b"),shut=btn("✕","",()=>closeSheet()),sbody=el("div"),sdone=btn("হয়ে গেছে","primary",()=>closeSheet());
+sbody.id="sheetBody";shut.setAttribute("aria-label","close");shead.append(stitle,shut);panel.append(shead,sbody,sdone);sheet.append(panel);app.append(sheet);
+const menuPart=el("div"),quickPart=el("div"),qFind=el("input"),qList=el("div");
+menuPart.append($("cats"),$("chips"),$("oAdd"));
+qFind.type="search";qFind.id="qFind";qFind.placeholder="আইটেম খুঁজুন";qList.id="qList";quickPart.append(qFind,qList);sbody.append(menuPart,quickPart);
+sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
+function openSheet(kind){
+  menuPart.hidden=kind!=="menu";quickPart.hidden=kind!=="quick";stitle.textContent=tr(kind==="menu"?"মেনু":"উপরে কোন আইটেম থাকবে");
+  sheet.hidden=false;sbody.scrollTop=0;if(kind==="quick"){qFind.value="";drawPicker()}
+}
+function closeSheet(){sheet.hidden=true}
+
+const allItems=()=>current().flatMap(c=>c.i);
+const quickNames=()=>(shop&&Array.isArray(shop.quick))?shop.quick:["Colour Tea","Milk Tea"];
+function drawQuick(){
+  const all=allItems(),list=quickNames().map(n=>all.find(o=>same(o.n,n))).filter(Boolean);
+  qEdit.hidden=!isOwner;
+  $("fav").replaceChildren(...(list.length?list.map(o=>btn(o.n+" · "+o.p+" TK"+tag(o.n),"primary",()=>pick(o.n,o.p))):[el("small",isOwner?tr("কোনো আইটেম নেই। ✎ সাজান চেপে যোগ করুন।"):"")]));
+}
+function drawPicker(){
+  const q=qFind.value.trim().toLowerCase(),on=quickNames().filter(n=>allItems().some(o=>same(o.n,n)));
+  const list=allItems().filter(o=>o.n.toLowerCase().includes(q)).sort((a,b)=>on.some(n=>same(n,b.n))-on.some(n=>same(n,a.n)));
+  qList.replaceChildren(...list.map(o=>{const has=on.some(n=>same(n,o.n)),b=btn("",has?"primary":"",()=>{
+      if(!has&&on.length>=12){alert(tr("সর্বোচ্চ ১২টা আইটেম রাখা যায়।"));return}
+      patch({quick:has?on.filter(n=>!same(n,o.n)):[...on,o.n]});drawQuick();drawPicker()});
+    b.setAttribute("aria-pressed",has);b.append(el("span",(has?"✓ ":"+ ")+o.n),el("b",o.p));return b}));
+}
+qFind.oninput=drawPicker;
+const baseChips=chips;chips=()=>{baseChips();drawQuick()};
+
+/* suggestions: names that start with the typed letters first */
+const sug=el("div",null,"sug wide");sug.id="sug";sug.hidden=true;$("item").closest("label").after(sug);
+const score=(n,q)=>{n=n.toLowerCase();return n.startsWith(q)?0:n.split(/[\s\/()&+-]+/).some(w=>w.startsWith(q))?1:n.includes(" "+q)?1:-1};
+function suggest(){
+  const q=$("item").value.trim().toLowerCase();
+  const found=q?allItems().map(o=>[score(o.n,q),o]).filter(a=>a[0]>=0).sort((a,b)=>a[0]-b[0]||a[1].n.localeCompare(b[1].n)).slice(0,6).map(a=>a[1]):[];
+  sug.hidden=!found.length;
+  sug.replaceChildren(...found.map(o=>{const b=btn("","",()=>choose(o));b.append(el("span",o.n),el("b",o.p+" TK"));
+    b.onpointerdown=e=>e.preventDefault();return b}));
+  return found;
+}
+/* one tap adds it, with the quantity already typed */
+function choose(o){const q=num($("qty").value);put(o.n,q>0?q:1,o.p);$("item").value="";$("price").value="";$("qty").value="1";suggest()}
+$("item").addEventListener("input",()=>{
+  if(suggest().length){const h=app.querySelector(".head").offsetHeight,t=$("item").closest("label").getBoundingClientRect().top;if(t>h+40)scrollBy(0,t-h-8)}
+});
+$("item").onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();const first=!sug.hidden&&suggest()[0];if(first)choose(first);else fromFields()};
+/* a name without a price takes the menu price; an unknown name must have one typed, so nothing is sold at no price */
+const baseFields=fromFields;fromFields=()=>{
+  const name=$("item").value.trim();
+  if(name&&$("price").value.trim()===""){const m=allItems().find(o=>same(o.n,name));if(!m){say("bad");$("price").focus();return false}$("price").value=m.p}
+  return baseFields();
+};
+$("toCart").onclick=()=>{if(fromFields())sug.hidden=true};
+$("item").addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==$("item"))sug.hidden=true},200));
+applyLang();chips();
 </script>
 </body></html>
