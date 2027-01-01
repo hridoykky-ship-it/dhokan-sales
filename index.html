@@ -2842,7 +2842,7 @@ function render(){
   if(!rows.length){list.append(el("li",T(mode==="day"?"noDay":"noDue"),"empty"));return}
   rows.forEach(s=>{
     const li=el("li",null,"order"),tt=total(s);
-    const head=[s.no&&"অনলাইন #"+s.no,s.table&&T("table")+" "+s.table,s.who,s.day].filter(Boolean).join(" · ");
+    const head=[s.no&&tr("অনলাইন #")+s.no,s.table&&T("table")+" "+s.table,s.who,s.day].filter(Boolean).join(" · ");
     li.append(el("small",head));
     lines(s).forEach(l=>li.append(el("div",l.qty+" × "+l.item+" | "+T("each")+": "+l.price+" TK | "+r(l.qty*l.price)+" TK")));
     if(s.disc)li.append(el("div",T("disc")+": "+s.disc+" TK"));
@@ -2899,7 +2899,7 @@ function current(){
   else{m=builtIn();items.forEach(x=>{if(!has(m,x.name))group(m,x.cat||"other").i.push({n:x.name,p:x.price})})}
   group(m,"other");m.forEach(c=>c.i.sort((a,b)=>rank(a)-rank(b)));m.sort((a,b)=>best(a)-best(b));return m;
 }
-const label=c=>c.t||(c.n==="other"?T("other"):lang==="en"?c.n:(Object.hasOwn(CATS,c.n)?CATS[c.n]:c.n));
+const label=c=>c.t||(c.n==="other"?T("other"):c.n);
 const ready=()=>{const ok=db&&menuReady&&(menuDoc||itemsReady);if(!ok)say("wait");return ok};
 function change(fn){
   if(!ready())return false;
@@ -3040,6 +3040,17 @@ try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")root.datase
 $("theme").onclick=()=>{const t=isDark()?"light":"dark";root.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(e){}drawTheme()};
 $("bn").onclick=()=>setLang("bn");$("en").onclick=()=>setLang("en");
 setLang(lang);
+/* app language: fixed Bangla text and its English; names the owner typed are never translated */
+var EN={"Email বা password ভুল।": "Wrong email or password.", "এই email-এ অ্যাকাউন্ট আছে, লগইন করুন।": "This email already has an account. Please log in.", "Password কমপক্ষে ৬ অক্ষরের দিন।": "Use at least 6 characters for the password.", "Email ঠিকমতো লিখুন।": "Enter a valid email.", "ইন্টারনেট নেই।": "No internet.", "অনুমতি নেই। Firestore Rules বসানো হয়েছে কিনা দেখুন।": "Permission denied. Check that the Firestore Rules are published.", "সমস্যা হয়েছে: ": "Something went wrong: ", "লগইন": "Log in", "নতুন অ্যাকাউন্ট": "New account", "অ্যাকাউন্ট খুলুন": "Create account", "Password বদলান": "Reset password", "email-এ লিংক পাঠান": "Email me a link", "অপেক্ষা করুন…": "Please wait…", "এই email-এ অ্যাকাউন্ট থাকলে লিংক পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।": "If this email has an account, a link was sent. Check Spam too.", "Email পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।": "Email sent. Check Spam too.", "দোকানের নাম লিখুন।": "Enter the shop name.", "কিছু হিসাব এখনো ইন্টারনেটে জমা হয়নি। লগআউট করলে সেগুলো হারাবে। তবুও লগআউট করবেন?": "Some records are not uploaded yet and will be lost if you log out. Log out anyway?", "লোড হচ্ছে…": "Loading…", "বাদ দিন": "Remove", " কে বাদ দেবেন?": " — remove this person?", "ডেলিভারি ম্যানের ১১ সংখ্যার নম্বর লিখুন, অথবা খালি রাখুন।": "Enter the delivery man's 11 digit number, or leave it empty.", "চার্জ, সর্বনিম্ন দাম আর সময় ঠিকমতো লিখুন।": "Check the charge, minimum amount and hours.", "সেভ হয়েছে": "Saved", "অফার যোগ করুন": "Add offer", " (বন্ধ)": " (off)", "বন্ধ করুন": "Turn off", "চালু করুন": "Turn on", "বদল": "Edit", "অফার সেভ করুন": "Save offer", "মুছুন": "Delete", " মুছবেন?": " — delete?", "অফারের নাম আর দাম লিখুন।": "Enter the offer name and price.", "এই নামে আরেকটা অফার আছে।": "Another offer has this name.", "সর্বোচ্চ ১০টা অফার রাখা যায়।": "You can keep up to 10 offers.", "আজ নেই": "Not today", "স্পেশাল": "Special", "নতুন": "New", "লিংক কপি হয়েছে": "Link copied", "⚠️ এই TrxID আগে অর্ডার #": "⚠️ This TrxID was used before on order #", ")-এ ব্যবহার হয়েছে": ")", "⚠️ দাম মেনুর সাথে মিলছে না: ": "⚠️ Price does not match the menu: ", "মোট অঙ্ক": "total amount", "অর্ডারটা আগেই অন্য কেউ দেখেছে।": "Someone else already handled this order.", "করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।": "It did not work. Check your internet and try again.", "মেনু এখনো লোড হয়নি। একটু পরে আবার চাপুন।": "The menu is still loading. Try again shortly.", "এই অর্ডারের দাম মেনুর সাথে মেলে না, তাই Accept করা যাবে না। Reject করে কাস্টমারকে ফোন করুন।": "The price does not match the menu, so it cannot be accepted. Reject it and call the customer.", "bKash অ্যাপে ": "In the bKash app, did you match Tk ", " TK আর TrxID ": " and TrxID ", " মিলিয়েছেন?": "?", "ডেলিভারি চার্জ": "Delivery charge", "অর্ডার #": "Order #", " বাতিল করবেন? কারণ: ": " — reject it? Reason: ", "\nটাকা পেয়ে থাকলে কাস্টমারকে ফেরত দিতে হবে।": "\nIf you received money, refund the customer.", "ডেলিভারি: ": "Delivery: ", "দোকানে, টেবিল ": "Dine in, table ", "মোট ": "Total ", " (চার্জ ": " (charge ", "কাউন্টারে দেবে": "Pays at counter", "অনুরোধ: ": "Request: ", "ডেলিভারি অর্ডার #": "Delivery order #", "নাম: ": "Name: ", "ফোন: ": "Phone: ", "ঠিকানা: ": "Address: ", " TK bKash-এ দেওয়া, টাকা নিতে হবে না।": " TK paid by bKash. Do not collect money.", "টাকা নিতে হবে: ": "Collect: ", "অনলাইন অর্ডার": "Online orders", " · নতুন ": " · new ", "টা": " ", "🔇 শব্দ বন্ধ": "🔇 Sound off", "🔔 শব্দ চালু": "🔔 Sound on", " তারিখের অর্ডার": " order date", "Accept, কত মিনিটে:": "Accept, ready in:", " মি": " min", "বাতিলের কারণ": "Reject reason", "দাম মেলেনি, তাই Accept বন্ধ। Reject করুন।": "Price mismatch: Accept is blocked. Reject it.", "✅ গ্রহণ (": "✅ Accepted (", " মি)": " min)", "✖ বাতিল: ": "✖ Rejected: ", "ডেলিভারি ম্যানকে WhatsApp": "WhatsApp the delivery man", "যোগ করা গেল না। এই email হয়তো অন্য দোকানে যুক্ত আছে।": "Could not add. This email may belong to another shop.", "এটা ঠিক ব্যাকআপ ফাইল না।": "This is not a valid backup file.", "ফাইলটা নষ্ট বা অন্য ধরনের। কিছু বদলানো হয়নি।": "The file is damaged or of another kind. Nothing was changed.", "ফাইলে কিছু পাওয়া যায়নি।": "Nothing found in the file.", " টা রেকর্ড আনবেন? একই রেকর্ড থাকলে বদলে যাবে।\nতার আগে এখনকার হিসাবের একটা ব্যাকআপ ডাউনলোড হবে।": " records will be imported. Matching records will be replaced.\nA backup of the current data downloads first.", "দোকানের সেটিংসও আনবেন? (": "Import shop settings too? (", ")\nনাম, bKash নম্বর, এলাকা, চার্জ, সময় বদলে যাবে।": ")\nName, bKash number, areas, charge and hours will change.", "আনা হয়েছে।": "Imported.", "ধন্যবাদ": "Thank you", "প্রিন্ট হয়নি। প্রিন্টার চালু আছে কিনা দেখুন, অথবা অন্য সংযোগ (ছবি শেয়ার) বেছে নিন।": "Printing failed. Check the printer is on, or choose another connection (share image).", "টেস্ট প্রিন্ট": "Test print", "আইটেম শেষ": "Item finished", "TrxID মেলেনি": "TrxID did not match", "ডেলিভারি এলাকার বাইরে": "Outside delivery area", "এখন খুব ব্যস্ত": "Too busy now", "কাস্টমারকে পাওয়া যায়নি": "Could not reach customer", "দাম মেলেনি": "Price mismatch", "অনলাইন #": "Online #", "Password (কমপক্ষে ৬ অক্ষর)": "Password (at least 6 characters)", "নতুন অ্যাকাউন্ট খুলুন": "Create a new account", "Password ভুলে গেছি": "Forgot password", "← লগইনে ফিরে যান": "← Back to log in", "কর্মচারী হলে": "If you are staff", "মালিক আপনার এই email যোগ করলে, email-এ পাঠানো লিংকে চাপ দিয়ে তারপর \"আবার দেখুন\" চাপুন।": "After the owner adds this email, tap the link sent to your email, then press \"Check again\".", "যাচাইয়ের email পাঠান": "Send verification email", "আবার দেখুন": "Check again", "দোকানের মালিক হলে": "If you own the shop", "দোকানের নাম": "Shop name", "নতুন দোকান খুলুন": "Open a new shop", "লগআউট": "Log out", "প্রিন্টার": "Printer", "নাম": "Name", "যেমন: কাউন্টার প্রিন্টার": "e.g. Counter printer", "কাগজ": "Paper", "সংযোগ": "Connection", "Bluetooth (সরাসরি)": "Bluetooth (direct)", "USB (সরাসরি)": "USB (direct)", "ফোন/কম্পিউটারের Print (WiFi, USB)": "Phone/computer Print (WiFi, USB)", "ছবি শেয়ার (প্রিন্টার অ্যাপ)": "Share image (printer app)", "PDF ডাউনলোড": "Download PDF", "প্রিন্টার যোগ করুন": "Add printer", "কাস্টমার পেজ": "Customer page", "দোকান এখন বন্ধ (অর্ডার নেবে না)": "Shop is closed now (no orders)", "কাস্টমার কোন ভাষায় দেখবে": "Language customers see", "রং": "Colour", "নীল + হলুদ": "Navy + yellow", "কালো + সোনালি": "Black + gold", "সাদা পরিষ্কার": "Clean white", "স্লোগান": "Slogan", "ঠিকানা": "Address", "ফোন / WhatsApp": "Phone / WhatsApp", "নিচের লেখা (Facebook নাম ইত্যাদি)": "Footer text (Facebook name etc.)", "সেভ": "Save", "অফার": "Offers", "অফারের নাম": "Offer name", "ছোট বর্ণনা": "Short description", "কী কী থাকবে (প্রতি লাইনে একটা)": "What is included (one per line)", "আগের দাম (না দিলেও চলবে)": "Old price (optional)", "অফারের দাম": "Offer price", "আজ নেই / স্পেশাল / নতুন": "Not today / Special / New", "আইটেম খুঁজুন": "Find an item", "কাস্টমারের অর্ডার লিংক": "Customer order link", "লিংক কপি / শেয়ার": "Copy / share link", "QR কোড ডাউনলোড": "Download QR code", "দোকান ও কর্মচারী": "Shop & staff", "bKash Merchant নম্বর": "bKash Merchant number", "ডেলিভারি এলাকা (প্রতি লাইনে একটা)": "Delivery areas (one per line)", "ডেলিভারিতে সর্বনিম্ন খাবারের দাম": "Minimum food amount for delivery", "অর্ডার শুরু (0–23 ঘণ্টা)": "Orders open (hour 0–23)", "অর্ডার বন্ধ (1–24 ঘণ্টা)": "Orders close (hour 1–24)", "ডেলিভারি ম্যানের WhatsApp নম্বর": "Delivery man's WhatsApp number", "কর্মচারীর email": "Staff email", "কর্মচারী যোগ করুন": "Add staff", "ব্যাকআপ ডাউনলোড": "Download backup", "ব্যাকআপ / মেনু ফাইল আনুন": "Import backup / menu file"};
+function tr(s){return lang==="en"&&Object.hasOwn(EN,s)?EN[s]:s}
+function translatePage(){
+  const skip=new Set(["cItems","ofList","mList","prList","webList","bn"]);
+  const walk=n=>{if(n.nodeType===3){const t=n.nodeValue.trim();if(n._bn===undefined){if(!Object.hasOwn(EN,t))return;n._bn=n.nodeValue}const k=n._bn.trim();n.nodeValue=n._bn.replace(k,tr(k));return}
+    if(n.nodeType!==1||skip.has(n.id)||n.tagName==="SCRIPT"||n.tagName==="STYLE")return;
+    if(n.placeholder){if(n._ph===undefined&&Object.hasOwn(EN,n.placeholder))n._ph=n.placeholder;if(n._ph!==undefined)n.placeholder=tr(n._ph)}
+    n.childNodes.forEach(walk)};
+  walk(document.body);
+}
 let timer=0,shop={name:"Dhokan Sales",address:"",phone:""},sid=null,isOwner=false;
 firebase.initializeApp({apiKey:"AIzaSyBaOtAG4U9K64VtcCXlzH9Bf2IVIm8OpLc",authDomain:"dhokan-sales.firebaseapp.com",projectId:"dhokan-sales",storageBucket:"dhokan-sales.firebasestorage.app",messagingSenderId:"681221727457",appId:"1:681221727457:web:a1147148bd0d4d54fd83a0"});
 const auth=firebase.auth(),fs=firebase.firestore();
@@ -3056,32 +3067,32 @@ const shopDb=id=>({collection:n=>live(fs.collection("shops/"+id+"/"+n)),doc:p=>{
   set:v=>d.set(v),update:v=>d.update(v),delete:()=>d.delete(),onSnapshot:(ok,no)=>d.onSnapshot({includeMetadataChanges:true},ok,no)}}});
 
 const gsay=t=>{$("gMsg").textContent=t||""};
-const why=e=>({"auth/invalid-credential":"Email বা password ভুল।","auth/invalid-login-credentials":"Email বা password ভুল।","auth/email-already-in-use":"এই email-এ অ্যাকাউন্ট আছে, লগইন করুন।","auth/weak-password":"Password কমপক্ষে ৬ অক্ষরের দিন।","auth/invalid-email":"Email ঠিকমতো লিখুন।","auth/network-request-failed":"ইন্টারনেট নেই।","permission-denied":"অনুমতি নেই। Firestore Rules বসানো হয়েছে কিনা দেখুন।"}[e&&e.code]||("সমস্যা হয়েছে: "+(e&&(e.code||e.message))));
+const why=e=>({"auth/invalid-credential":tr("Email বা password ভুল।"),"auth/invalid-login-credentials":tr("Email বা password ভুল।"),"auth/email-already-in-use":tr("এই email-এ অ্যাকাউন্ট আছে, লগইন করুন।"),"auth/weak-password":tr("Password কমপক্ষে ৬ অক্ষরের দিন।"),"auth/invalid-email":tr("Email ঠিকমতো লিখুন।"),"auth/network-request-failed":tr("ইন্টারনেট নেই।"),"permission-denied":tr("অনুমতি নেই। Firestore Rules বসানো হয়েছে কিনা দেখুন।")}[e&&e.code]||(tr("সমস্যা হয়েছে: ")+(e&&(e.code||e.message))));
 const creds=()=>[$("gEmail").value.trim(),$("gPass").value];
 let gMode="in";
 function setMode(m){
   gMode=m;gsay("");
-  const t={in:["লগইন","লগইন"],up:["নতুন অ্যাকাউন্ট","অ্যাকাউন্ট খুলুন"],reset:["Password বদলান","email-এ লিংক পাঠান"]}[m];
+  const t={in:[tr("লগইন"),tr("লগইন")],up:[tr("নতুন অ্যাকাউন্ট"),tr("অ্যাকাউন্ট খুলুন")],reset:[tr("Password বদলান"),tr("email-এ লিংক পাঠান")]}[m];
   $("gTitle").textContent=t[0];$("gGo").textContent=t[1];
   $("gPassRow").hidden=m==="reset";$("gPass").disabled=m==="reset";$("gPass").value="";
   $("gPass").autocomplete=m==="up"?"new-password":"current-password";
   $("gSign").hidden=$("gReset").hidden=m!=="in";$("gBack").hidden=m==="in";
 }
 $("gSign").onclick=()=>setMode("up");$("gReset").onclick=()=>setMode("reset");$("gBack").onclick=()=>setMode("in");
-$("loginBox").onsubmit=async e=>{e.preventDefault();gsay("অপেক্ষা করুন…");$("gGo").disabled=true;
+$("loginBox").onsubmit=async e=>{e.preventDefault();gsay(tr("অপেক্ষা করুন…"));$("gGo").disabled=true;
   try{
-    if(gMode==="reset"){await auth.sendPasswordResetEmail($("gEmail").value.trim());setMode("in");gsay("এই email-এ অ্যাকাউন্ট থাকলে লিংক পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।")}
-    else{await auth[gMode==="up"?"createUserWithEmailAndPassword":"signInWithEmailAndPassword"](...creds());if($("gMsg").textContent==="অপেক্ষা করুন…")gsay("")}
+    if(gMode==="reset"){await auth.sendPasswordResetEmail($("gEmail").value.trim());setMode("in");gsay(tr("এই email-এ অ্যাকাউন্ট থাকলে লিংক পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।"))}
+    else{await auth[gMode==="up"?"createUserWithEmailAndPassword":"signInWithEmailAndPassword"](...creds());if($("gMsg").textContent===tr("অপেক্ষা করুন…"))gsay("")}
   }catch(x){gsay(why(x))}
   $("gGo").disabled=false;
 };
-$("gVerify").onclick=()=>auth.currentUser.sendEmailVerification().then(()=>gsay("Email পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।")).catch(x=>gsay(why(x)));
+$("gVerify").onclick=()=>auth.currentUser.sendEmailVerification().then(()=>gsay(tr("Email পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।"))).catch(x=>gsay(why(x)));
 $("gAgain").onclick=async()=>{await auth.currentUser.reload();await auth.currentUser.getIdToken(true);enter(auth.currentUser)};
-$("gCreate").onclick=()=>{const name=$("gShop").value.trim(),u=auth.currentUser;if(!name){gsay("দোকানের নাম লিখুন।");return}
+$("gCreate").onclick=()=>{const name=$("gShop").value.trim(),u=auth.currentUser;if(!name){gsay(tr("দোকানের নাম লিখুন।"));return}
   fs.doc("shops/"+u.uid).set({name,address:"",phone:""}).then(()=>enter(u)).catch(x=>gsay(why(x)))};
 async function leave(){
   const done=await Promise.race([fs.waitForPendingWrites().then(()=>true),new Promise(r=>setTimeout(()=>r(false),4000))]);
-  if(!done&&!confirm("কিছু হিসাব এখনো ইন্টারনেটে জমা হয়নি। লগআউট করলে সেগুলো হারাবে। তবুও লগআউট করবেন?"))return;
+  if(!done&&!confirm(tr("কিছু হিসাব এখনো ইন্টারনেটে জমা হয়নি। লগআউট করলে সেগুলো হারাবে। তবুও লগআউট করবেন?")))return;
   await auth.signOut();try{await fs.terminate();await fs.clearPersistence()}catch(e){}location.reload();
 }
 $("logout").onclick=$("gOut").onclick=leave;
@@ -3097,7 +3108,7 @@ async function lookShop(u){
 }
 let started=false;
 async function enter(u){
-  gsay("লোড হচ্ছে…");
+  gsay(tr("লোড হচ্ছে…"));
   try{sid=await findShop(u)}catch(e){gsay(why(e));$("shopBox").hidden=false;return}
   if(!sid){gsay("");$("loginBox").hidden=true;$("shopBox").hidden=false;return}
   if(started)return;started=true;
@@ -3120,7 +3131,7 @@ async function enter(u){
   },fail);
   if(isOwner)fs.collection("shops/"+sid+"/members").onSnapshot(q=>{
     $("mList").replaceChildren(...q.docs.map(d=>{const li=el("li",null,"xrow");
-      li.append(el("span",d.id,"nm"),btn("বাদ দিন","danger",()=>{if(!confirm(d.id+" কে বাদ দেবেন?"))return;const b=fs.batch();b.delete(d.ref);b.delete(fs.doc("invites/"+d.id));b.commit().catch(fail)}));return li}));
+      li.append(el("span",d.id,"nm"),btn(tr("বাদ দিন"),"danger",()=>{if(!confirm(d.id+tr(" কে বাদ দেবেন?")))return;const b=fs.batch();b.delete(d.ref);b.delete(fs.doc("invites/"+d.id));b.commit().catch(fail)}));return li}));
   },fail);
 }
 auth.onAuthStateChanged(u=>{
@@ -3131,30 +3142,30 @@ auth.onAuthStateChanged(u=>{
 /* owner: shop details and staff */
 $("sSave").onclick=()=>{const name=$("sName").value.trim();if(!name)return;
   const areas=[...new Set($("oAreas").value.split(/[\n,]/).map(a=>a.trim()).filter(Boolean))].slice(0,50),charge=num($("oFee").value),min=num($("oMin").value),open=num($("oOpen").value),close=num($("oClose").value),bkash=$("oBk").value.trim(),rider=$("oRider").value.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[\s-]/g,"").replace(/^\+?88/,"");
-  if(rider&&!/^01\d{9}$/.test(rider)){alert("ডেলিভারি ম্যানের ১১ সংখ্যার নম্বর লিখুন, অথবা খালি রাখুন।");return}
-  if(!(charge>=0)||!(min>=0)||!Number.isInteger(open)||!Number.isInteger(close)||open<0||close>24||open>=close){alert("চার্জ, সর্বনিম্ন দাম আর সময় ঠিকমতো লিখুন।");return}
+  if(rider&&!/^01\d{9}$/.test(rider)){alert(tr("ডেলিভারি ম্যানের ১১ সংখ্যার নম্বর লিখুন, অথবা খালি রাখুন।"));return}
+  if(!(charge>=0)||!(min>=0)||!Number.isInteger(open)||!Number.isInteger(close)||open<0||close>24||open>=close){alert(tr("চার্জ, সর্বনিম্ন দাম আর সময় ঠিকমতো লিখুন।"));return}
   shop={...shop,name,address:$("sAddr").value.trim(),phone:$("sPhone").value.trim(),bkash,areas,charge,min,open,close,rider,lang:$("cLang").value,theme:$("cTheme").value,tagline:$("cTag").value.trim(),foot:$("cFoot").value.trim()};
-  fs.doc("shops/"+sid).set(shop).then(()=>{publish();alert("সেভ হয়েছে")}).catch(e=>alert(why(e)))};
+  fs.doc("shops/"+sid).set(shop).then(()=>{publish();alert(tr("সেভ হয়েছে"))}).catch(e=>alert(why(e)))};
 $("cSave").onclick=()=>$("sSave").onclick();
 /* customer page: saved at once, owner only */
 const patch=v=>{Object.assign(shop,v);return fs.doc("shops/"+sid).update(v).catch(e=>alert(why(e)))};
 $("cClosed").onchange=()=>patch({closed:$("cClosed").checked});
 let editOffer=null;
-const clearOffer=()=>{editOffer=null;["ofTitle","ofSub","ofItems","ofWas","ofPrice"].forEach(i=>$(i).value="");$("ofAdd").textContent="অফার যোগ করুন"};
+const clearOffer=()=>{editOffer=null;["ofTitle","ofSub","ofItems","ofWas","ofPrice"].forEach(i=>$(i).value="");$("ofAdd").textContent=tr("অফার যোগ করুন")};
 function drawOffers(){
   const list=shop.offers||[];
   $("ofList").replaceChildren(...list.map(o=>{const li=el("li",null,"xrow");
-    li.append(el("span",o.title+" · "+o.price+" TK"+(o.on?"":" (বন্ধ)"),"nm"),
-      btn(o.on?"বন্ধ করুন":"চালু করুন","",()=>patch({offers:list.map(x=>x.id===o.id?{...x,on:!x.on}:x)}).then(drawOffers)),
-      btn("বদল","",()=>{editOffer=o.id;$("ofTitle").value=o.title;$("ofSub").value=o.sub;$("ofItems").value=o.items.join("\n");$("ofWas").value=o.was||"";$("ofPrice").value=o.price;$("ofAdd").textContent="অফার সেভ করুন";$("ofTitle").focus()}),
-      btn("মুছুন","danger",()=>{if(confirm(o.title+" মুছবেন?")){if(editOffer===o.id)clearOffer();patch({offers:list.filter(x=>x.id!==o.id)}).then(drawOffers)}}));
+    li.append(el("span",o.title+" · "+o.price+" TK"+(o.on?"":tr(" (বন্ধ)")),"nm"),
+      btn(o.on?tr("বন্ধ করুন"):tr("চালু করুন"),"",()=>patch({offers:list.map(x=>x.id===o.id?{...x,on:!x.on}:x)}).then(drawOffers)),
+      btn(tr("বদল"),"",()=>{editOffer=o.id;$("ofTitle").value=o.title;$("ofSub").value=o.sub;$("ofItems").value=o.items.join("\n");$("ofWas").value=o.was||"";$("ofPrice").value=o.price;$("ofAdd").textContent=tr("অফার সেভ করুন");$("ofTitle").focus()}),
+      btn(tr("মুছুন"),"danger",()=>{if(confirm(o.title+tr(" মুছবেন?"))){if(editOffer===o.id)clearOffer();patch({offers:list.filter(x=>x.id!==o.id)}).then(drawOffers)}}));
     return li}));
 }
 $("ofAdd").onclick=()=>{
   const title=$("ofTitle").value.trim(),price=num($("ofPrice").value),was=num($("ofWas").value)||0,list=shop.offers||[];
-  if(!title||!(price>0)||!(was>=0)){alert("অফারের নাম আর দাম লিখুন।");return}
-  if(list.some(x=>x.id!==editOffer&&same(x.title,title))){alert("এই নামে আরেকটা অফার আছে।");return}
-  if(!editOffer&&list.length>=10){alert("সর্বোচ্চ ১০টা অফার রাখা যায়।");return}
+  if(!title||!(price>0)||!(was>=0)){alert(tr("অফারের নাম আর দাম লিখুন।"));return}
+  if(list.some(x=>x.id!==editOffer&&same(x.title,title))){alert(tr("এই নামে আরেকটা অফার আছে।"));return}
+  if(!editOffer&&list.length>=10){alert(tr("সর্বোচ্চ ১০টা অফার রাখা যায়।"));return}
   const o={id:editOffer||"o"+Date.now(),title,sub:$("ofSub").value.trim(),items:$("ofItems").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,10),was,price,on:editOffer?!!(list.find(x=>x.id===editOffer)||{on:true}).on:true};
   const offers=editOffer&&list.some(x=>x.id===editOffer)?list.map(x=>x.id===editOffer?o:x):[...list,o];
   clearOffer();patch({offers}).then(drawOffers);
@@ -3163,21 +3174,21 @@ function drawItems(){
   if(!isOwner||!shop)return;const q=$("cFind").value.trim().toLowerCase(),flags=shop.flags||{};
   const names=[...new Set(current().flatMap(c=>c.i.map(o=>o.n)))].filter(n=>n.toLowerCase().includes(q));
   $("cItems").replaceChildren(...names.map(n=>{const li=el("li",null,"xrow"),f=flags[n]||{};li.append(el("span",n,"nm"));
-    [["out","আজ নেই"],["special","স্পেশাল"],["new","নতুন"]].forEach(([k,t])=>{const b=btn((f[k]?"✓ ":"")+t,f[k]?(k==="out"?"danger":"primary"):"",()=>{const next={...flags,[n]:{...f,[k]:!f[k]}};if(!Object.values(next[n]).some(Boolean))delete next[n];patch({flags:next}).then(drawItems)});b.setAttribute("aria-pressed",!!f[k]);li.append(b)});
+    [["out",tr("আজ নেই")],["special",tr("স্পেশাল")],["new",tr("নতুন")]].forEach(([k,t])=>{const b=btn((f[k]?"✓ ":"")+t,f[k]?(k==="out"?"danger":"primary"):"",()=>{const next={...flags,[n]:{...f,[k]:!f[k]}};if(!Object.values(next[n]).some(Boolean))delete next[n];patch({flags:next}).then(drawItems)});b.setAttribute("aria-pressed",!!f[k]);li.append(b)});
     return li}));
 }
 $("cFind").oninput=drawItems;
-$("oShare").onclick=async()=>{const url=$("oLink").value;try{if(navigator.share)await navigator.share({title:shop.name,url});else{await navigator.clipboard.writeText(url);alert("লিংক কপি হয়েছে")}}catch(e){}};
+$("oShare").onclick=async()=>{const url=$("oLink").value;try{if(navigator.share)await navigator.share({title:shop.name,url});else{await navigator.clipboard.writeText(url);alert(tr("লিংক কপি হয়েছে"))}}catch(e){}};
 /* printable QR poster for the order link */
 function qrPoster(url,name){
   const q=qrcode(0,"M");q.addData(url);q.make();
   const n=q.getModuleCount(),cell=Math.floor(960/(n+8)),size=cell*n,c=document.createElement("canvas");c.width=1080;c.height=1440;
-  const x=c.getContext("2d"),font=px=>"700 "+px+'px "Hind Siliguri",sans-serif';
+  const en=shop.lang==="en",x=c.getContext("2d"),font=px=>"700 "+px+'px "Hind Siliguri",sans-serif';
   x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";x.textAlign="center";
-  x.font=font(80);x.fillText(name,540,150,980);x.font=font(56);x.fillText("স্ক্যান করে অর্ডার করুন",540,250,980);
+  x.font=font(80);x.fillText(name,540,150,980);x.font=font(56);x.fillText(en?"Scan to order":"স্ক্যান করে অর্ডার করুন",540,250,980);
   const left=Math.floor((1080-size)/2),top=340;
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(left+k*cell,top+r*cell,cell,cell);
-  x.font=font(44);x.fillText("ফোনের ক্যামেরা দিয়ে স্ক্যান করুন",540,1370,980);return c;
+  x.font=font(44);x.fillText(en?"Scan with your phone camera":"ফোনের ক্যামেরা দিয়ে স্ক্যান করুন",540,1370,980);return c;
 }
 $("oQr").onclick=async()=>{try{await document.fonts.load('700 56px "Hind Siliguri"',"অর্ডার")}catch(e){}
   qrPoster($("oLink").value,shop.name).toBlob(async b=>{try{await dls.save({filename:"order-qr.png",data:b})}catch(e){alert(why(e))}},"image/png")};
@@ -3185,7 +3196,7 @@ $("oQr").onclick=async()=>{try{await document.fonts.load('700 56px "Hind Siligur
 let published="";
 function publish(){
   if(!isOwner||!menuReady||!(menuDoc||itemsReady)||shop.charge===undefined)return;
-  const flags=shop.flags||{},en=shop.lang==="en",cat=c=>c.t||(c.n==="other"?(en?"Other":"অন্যান্য"):en||!Object.hasOwn(CATS,c.n)?c.n:CATS[c.n]),menu=current().map(c=>({n:cat(c),i:c.i.map(o=>{const f=flags[o.n]||{};return {n:o.n,p:o.p,...(f.out?{o:1}:{}),...(f.special?{s:1}:{}),...(f.new?{w:1}:{})}})})).filter(c=>c.i.length);
+  const flags=shop.flags||{},en=shop.lang==="en",cat=c=>c.t||(c.n==="other"?(en?"Other":"অন্যান্য"):c.n),menu=current().map(c=>({n:cat(c),i:c.i.map(o=>{const f=flags[o.n]||{};return {n:o.n,p:o.p,...(f.out?{o:1}:{}),...(f.special?{s:1}:{}),...(f.new?{w:1}:{})}})})).filter(c=>c.i.length);
   const body={name:shop.name,phone:shop.phone||"",address:shop.address||"",bkash:shop.bkash||"",areas:shop.areas||[],charge:shop.charge,min:shop.min,open:shop.open,close:shop.close,lang:shop.lang||"bn",theme:shop.theme||"navy",tagline:shop.tagline||"",foot:shop.foot||"",closed:!!shop.closed,offers:(shop.offers||[]).filter(o=>o.on),menu},json=JSON.stringify(body);
   if(json===published)return;published=json;
   fs.doc("public/"+sid).set(body).catch(e=>{published="";fail(e)});
@@ -3210,74 +3221,74 @@ function watchWeb(){
 async function checkTrx(o){
   if(!o.trx||trxSeen[o.id]!==undefined)return;trxSeen[o.id]="";
   try{const q=await db.collection("online").where("trx","==",o.trx).get(),other=rows(q).find(x=>x.id!==o.id);
-    if(other){trxSeen[o.id]="⚠️ এই TrxID আগে অর্ডার #"+other.no+" ("+other.day+")-এ ব্যবহার হয়েছে";drawWeb()}}catch(e){delete trxSeen[o.id]}
+    if(other){trxSeen[o.id]=tr("⚠️ এই TrxID আগে অর্ডার #")+other.no+" ("+other.day+tr(")-এ ব্যবহার হয়েছে");drawWeb()}}catch(e){delete trxSeen[o.id]}
 }
 function priceWarn(o){
   if(!menuReady)return "";const all=[...current().flatMap(c=>c.i),...(shop.offers||[]).map(o=>({n:o.title,p:o.price}))];
   const bad=o.lines.filter(l=>!all.some(x=>same(x.n,l.item)&&x.p===l.price)||!(Number.isInteger(l.qty)&&l.qty>0));
   const food=r(o.lines.reduce((a,l)=>a+l.qty*l.price,0));
-  return bad.length||food!==o.sub?"⚠️ দাম মেনুর সাথে মিলছে না: "+(bad.map(l=>l.item).join(", ")||"মোট অঙ্ক"):"";
+  return bad.length||food!==o.sub?tr("⚠️ দাম মেনুর সাথে মিলছে না: ")+(bad.map(l=>l.item).join(", ")||tr("মোট অঙ্ক")):"";
 }
 async function decide(o,change,sale){
   if(webBusy)return;webBusy=true;
   const ref=fs.doc("shops/"+sid+"/online/"+o.id);
   try{await fs.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists||d.data().status!=="new")throw new Error("done");
       tx.update(ref,change);if(sale)tx.set(fs.doc("shops/"+sid+"/sales/web_"+o.id),sale)})}
-  catch(e){alert(e.message==="done"?"অর্ডারটা আগেই অন্য কেউ দেখেছে।":"করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।")}
+  catch(e){alert(e.message==="done"?tr("অর্ডারটা আগেই অন্য কেউ দেখেছে।"):tr("করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।"))}
   webBusy=false;
 }
 function accept(o,eta){
-  if(!menuReady||!(menuDoc||itemsReady)){alert("মেনু এখনো লোড হয়নি। একটু পরে আবার চাপুন।");return}
-  if(priceWarn(o)){alert("এই অর্ডারের দাম মেনুর সাথে মেলে না, তাই Accept করা যাবে না। Reject করে কাস্টমারকে ফোন করুন।");return}
-  if(o.pay==="bkash"&&!confirm("bKash অ্যাপে "+o.total+" TK আর TrxID "+o.trx+" মিলিয়েছেন?"))return;
+  if(!menuReady||!(menuDoc||itemsReady)){alert(tr("মেনু এখনো লোড হয়নি। একটু পরে আবার চাপুন।"));return}
+  if(priceWarn(o)){alert(tr("এই অর্ডারের দাম মেনুর সাথে মেলে না, তাই Accept করা যাবে না। Reject করে কাস্টমারকে ফোন করুন।"));return}
+  if(o.pay==="bkash"&&!confirm(tr("bKash অ্যাপে ")+o.total+tr(" TK আর TrxID ")+o.trx+tr(" মিলিয়েছেন?")))return;
   const day=today(),paid=o.pay==="bkash",lines=o.lines.map(l=>({item:l.item,qty:l.qty,price:l.price}));
-  if(o.fee)lines.push({item:"ডেলিভারি চার্জ",qty:1,price:o.fee});
+  if(o.fee)lines.push({item:tr("ডেলিভারি চার্জ"),qty:1,price:o.fee});
   const pays=paid?[{a:o.total,m:"bkash",day}]:[];
   decide(o,{status:"accepted",eta,decidedAt:Date.now()},{lines,disc:0,table:o.table||"",who:o.name+" "+o.phone,pays,payDays:paid?[day]:[],given:paid?o.total:null,paid,day,ts:Date.now(),no:o.no,trx:o.trx||""});
 }
 function reject(o){
   const reason=reasonPick[o.id]||"আইটেম শেষ";
-  if(!confirm("অর্ডার #"+o.no+" বাতিল করবেন? কারণ: "+reason+(o.pay==="bkash"?"\nটাকা পেয়ে থাকলে কাস্টমারকে ফেরত দিতে হবে।":"")))return;
+  if(!confirm(tr("অর্ডার #")+o.no+tr(" বাতিল করবেন? কারণ: ")+tr(reason)+(o.pay==="bkash"?tr("\nটাকা পেয়ে থাকলে কাস্টমারকে ফেরত দিতে হবে।"):"")))return;
   decide(o,{status:"rejected",reason,decidedAt:Date.now()});
 }
 function webCard(o){
   const li=el("li");
   li.append(el("b","#"+o.no+" · "+o.name+" · "));
   const call=el("a",o.phone);call.href="tel:"+o.phone;li.append(call);
-  li.append(el("div",o.type==="delivery"?"ডেলিভারি: "+o.area+", "+o.address:"দোকানে, টেবিল "+o.table));
+  li.append(el("div",o.type==="delivery"?tr("ডেলিভারি: ")+o.area+", "+o.address:tr("দোকানে, টেবিল ")+o.table));
   o.lines.forEach(l=>li.append(el("div",l.qty+" × "+l.item+" | "+r(l.qty*l.price)+" TK")));
-  li.append(el("div","মোট "+o.total+" TK"+(o.fee?" (চার্জ "+o.fee+")":"")+" · "+(o.pay==="bkash"?"bKash TrxID: "+o.trx:"কাউন্টারে দেবে")));
-  if(o.note)li.append(el("div","অনুরোধ: "+o.note));
+  li.append(el("div",tr("মোট ")+o.total+" TK"+(o.fee?tr(" (চার্জ ")+o.fee+")":"")+" · "+(o.pay==="bkash"?"bKash TrxID: "+o.trx:tr("কাউন্টারে দেবে"))));
+  if(o.note)li.append(el("div",tr("অনুরোধ: ")+o.note));
   return li;
 }
 function sendRider(o){
-  const text=["ডেলিভারি অর্ডার #"+o.no+" ("+shop.name+")","নাম: "+o.name,"ফোন: "+o.phone,"ঠিকানা: "+o.area+", "+o.address,...o.lines.map(l=>l.qty+" × "+l.item),o.note?"অনুরোধ: "+o.note:"",o.pay==="bkash"?"মোট "+o.total+" TK bKash-এ দেওয়া, টাকা নিতে হবে না।":"টাকা নিতে হবে: "+o.total+" TK"].filter(Boolean).join("\n");
+  const text=[tr("ডেলিভারি অর্ডার #")+o.no+" ("+shop.name+")",tr("নাম: ")+o.name,tr("ফোন: ")+o.phone,tr("ঠিকানা: ")+o.area+", "+o.address,...o.lines.map(l=>l.qty+" × "+l.item),o.note?tr("অনুরোধ: ")+o.note:"",o.pay==="bkash"?tr("মোট ")+o.total+tr(" TK bKash-এ দেওয়া, টাকা নিতে হবে না।"):tr("টাকা নিতে হবে: ")+o.total+" TK"].filter(Boolean).join("\n");
   window.open("https://wa.me/"+(shop.rider?"88"+shop.rider:"")+"?text="+encodeURIComponent(text),"_blank");
 }
 function drawWeb(){
   if(document.activeElement&&$("webList").contains(document.activeElement)&&document.activeElement.tagName==="SELECT")return;
   const done=webToday.filter(o=>o.status!=="new").sort((a,b)=>b.no-a.no);
   $("webBox").hidden=!webNew.length&&!done.length;
-  $("webH").textContent="অনলাইন অর্ডার"+(webNew.length?" · নতুন "+webNew.length+"টা":"");
-  $("webMute").textContent=mute?"🔇 শব্দ বন্ধ":"🔔 শব্দ চালু";
+  $("webH").textContent=tr("অনলাইন অর্ডার")+(webNew.length?tr(" · নতুন ")+webNew.length+tr("টা"):"");
+  $("webMute").textContent=mute?tr("🔇 শব্দ বন্ধ"):tr("🔔 শব্দ চালু");
   $("webList").replaceChildren(...[...webNew].sort((a,b)=>(a.day+String(a.no).padStart(5,"0")).localeCompare(b.day+String(b.no).padStart(5,"0"))).map(o=>{
     const li=webCard(o);
-    [trxSeen[o.id],priceWarn(o),o.day!==today()?"⚠️ "+o.day+" তারিখের অর্ডার":""].filter(Boolean).forEach(w=>{const d=el("div",null,"np");d.append(el("b",w));li.append(d)});
-    const yes=el("div",null,"acts");yes.append(el("span","Accept, কত মিনিটে:"));
-    [20,30,45].forEach(m=>yes.append(btn(m+" মি","primary",()=>accept(o,m))));
-    const no=el("div",null,"acts"),sel=el("select");sel.style.width="auto";sel.setAttribute("aria-label","বাতিলের কারণ");
-    ["আইটেম শেষ","TrxID মেলেনি","ডেলিভারি এলাকার বাইরে","এখন খুব ব্যস্ত","কাস্টমারকে পাওয়া যায়নি","দাম মেলেনি"].forEach(t=>sel.append(el("option",t)));
+    [trxSeen[o.id],priceWarn(o),o.day!==today()?"⚠️ "+o.day+tr(" তারিখের অর্ডার"):""].filter(Boolean).forEach(w=>{const d=el("div",null,"np");d.append(el("b",w));li.append(d)});
+    const yes=el("div",null,"acts");yes.append(el("span",tr("Accept, কত মিনিটে:")));
+    [20,30,45].forEach(m=>yes.append(btn(m+tr(" মি"),"primary",()=>accept(o,m))));
+    const no=el("div",null,"acts"),sel=el("select");sel.style.width="auto";sel.setAttribute("aria-label",tr("বাতিলের কারণ"));
+    ["আইটেম শেষ","TrxID মেলেনি","ডেলিভারি এলাকার বাইরে","এখন খুব ব্যস্ত","কাস্টমারকে পাওয়া যায়নি","দাম মেলেনি"].forEach(t=>{const op=el("option",tr(t));op.value=t;sel.append(op)});
     sel.value=reasonPick[o.id]||"আইটেম শেষ";sel.onchange=()=>{reasonPick[o.id]=sel.value;sel.blur()};
-    if(priceWarn(o))yes.replaceChildren(el("b","দাম মেলেনি, তাই Accept বন্ধ। Reject করুন।"));
+    if(priceWarn(o))yes.replaceChildren(el("b",tr("দাম মেলেনি, তাই Accept বন্ধ। Reject করুন।")));
     no.append(sel,btn("Reject","danger",()=>reject(o)));li.append(yes,no);return li;
   }),...done.map(o=>{const li=el("li");
-    li.append(el("span","#"+o.no+" · "+o.name+" · "+o.total+" TK · "+(o.status==="accepted"?"✅ গ্রহণ ("+o.eta+" মি)":"✖ বাতিল: "+o.reason)));if(o.status==="accepted"&&o.type==="delivery"){const a=el("div",null,"acts");a.append(btn("ডেলিভারি ম্যানকে WhatsApp","primary",()=>sendRider(o)));li.append(a)}
+    li.append(el("span","#"+o.no+" · "+o.name+" · "+o.total+" TK · "+(o.status==="accepted"?tr("✅ গ্রহণ (")+o.eta+tr(" মি)"):tr("✖ বাতিল: ")+tr(o.reason))));if(o.status==="accepted"&&o.type==="delivery"){const a=el("div",null,"acts");a.append(btn(tr("ডেলিভারি ম্যানকে WhatsApp"),"primary",()=>sendRider(o)));li.append(a)}
     return li}));
 }
 $("webMute").onclick=()=>{mute=!mute;try{localStorage.setItem("mute",mute?"1":"0")}catch(e){}drawWeb();beep()};
-$("mAdd").onclick=()=>{const m=$("mEmail").value.trim().toLowerCase();if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(m)){alert("Email ঠিকমতো লিখুন।");return}
+$("mAdd").onclick=()=>{const m=$("mEmail").value.trim().toLowerCase();if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(m)){alert(tr("Email ঠিকমতো লিখুন।"));return}
   const b=fs.batch();b.set(fs.doc("shops/"+sid+"/members/"+m),{ts:Date.now()});b.set(fs.doc("invites/"+m),{shop:sid});
-  b.commit().then(()=>{$("mEmail").value=""}).catch(()=>alert("যোগ করা গেল না। এই email হয়তো অন্য দোকানে যুক্ত আছে।"))};
+  b.commit().then(()=>{$("mEmail").value=""}).catch(()=>alert(tr("যোগ করা গেল না। এই email হয়তো অন্য দোকানে যুক্ত আছে।")))};
 
 /* backup */
 const PARTS=["sales","expenses","items","menu"];
@@ -3292,16 +3303,16 @@ $("bkDown").onclick=async()=>{try{await saveBackup("backup")}catch(e){alert(why(
 const plain=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
 function goodShop(s){return plain(s)&&typeof s.name==="string"&&!!s.name.trim()&&["address","phone","bkash","rider"].every(k=>s[k]===undefined||typeof s[k]==="string")&&["charge","min","open","close"].every(k=>s[k]===undefined||(typeof s[k]==="number"&&s[k]>=0))&&["lang","theme","tagline","foot"].every(k=>s[k]===undefined||typeof s[k]==="string")&&(s.closed===undefined||typeof s.closed==="boolean")&&(s.flags===undefined||plain(s.flags))&&(s.offers===undefined||(Array.isArray(s.offers)&&s.offers.every(o=>plain(o)&&typeof o.title==="string"&&typeof o.price==="number"&&Array.isArray(o.items))))&&(s.areas===undefined||(Array.isArray(s.areas)&&s.areas.every(a=>typeof a==="string")))}
 $("bkUp").onchange=async()=>{const f=$("bkUp").files[0];if(!f)return;
-  try{let data;try{data=JSON.parse(await f.text())}catch(e){alert("এটা ঠিক ব্যাকআপ ফাইল না।");return}
-    if(!plain(data)||PARTS.some(c=>data[c]!==undefined&&(!plain(data[c])||Object.entries(data[c]).some(([id,v])=>!id||id.includes("/")||!plain(v))))){alert("ফাইলটা নষ্ট বা অন্য ধরনের। কিছু বদলানো হয়নি।");return}
+  try{let data;try{data=JSON.parse(await f.text())}catch(e){alert(tr("এটা ঠিক ব্যাকআপ ফাইল না।"));return}
+    if(!plain(data)||PARTS.some(c=>data[c]!==undefined&&(!plain(data[c])||Object.entries(data[c]).some(([id,v])=>!id||id.includes("/")||!plain(v))))){alert(tr("ফাইলটা নষ্ট বা অন্য ধরনের। কিছু বদলানো হয়নি।"));return}
     const all=PARTS.flatMap(c=>Object.entries(data[c]||{}).map(([id,v])=>[c+"/"+id,v]));
-    if(!all.length&&!goodShop(data.shop)){alert("ফাইলে কিছু পাওয়া যায়নি।");return}
-    if(!confirm(all.length+" টা রেকর্ড আনবেন? একই রেকর্ড থাকলে বদলে যাবে।\nতার আগে এখনকার হিসাবের একটা ব্যাকআপ ডাউনলোড হবে।"))return;
+    if(!all.length&&!goodShop(data.shop)){alert(tr("ফাইলে কিছু পাওয়া যায়নি।"));return}
+    if(!confirm(all.length+tr(" টা রেকর্ড আনবেন? একই রেকর্ড থাকলে বদলে যাবে।\nতার আগে এখনকার হিসাবের একটা ব্যাকআপ ডাউনলোড হবে।")))return;
     await saveBackup("before-restore");
     for(let i=0;i<all.length;i+=400){const b=fs.batch();all.slice(i,i+400).forEach(([p,v])=>b.set(fs.doc("shops/"+sid+"/"+p),v));await b.commit()}
-    if(goodShop(data.shop)&&confirm("দোকানের সেটিংসও আনবেন? ("+data.shop.name+")\nনাম, bKash নম্বর, এলাকা, চার্জ, সময় বদলে যাবে।")){
+    if(goodShop(data.shop)&&confirm(tr("দোকানের সেটিংসও আনবেন? (")+data.shop.name+tr(")\nনাম, bKash নম্বর, এলাকা, চার্জ, সময় বদলে যাবে।"))){
       document.activeElement.blur();const next={...shop};SHOPKEYS.forEach(k=>{if(data.shop[k]!==undefined)next[k]=data.shop[k]});await fs.doc("shops/"+sid).set(next)}
-    alert("আনা হয়েছে।");
+    alert(tr("আনা হয়েছে।"));
   }catch(e){alert(why(e))}finally{$("bkUp").value=""}};
 
 /* printers: saved on this device */
@@ -3326,7 +3337,7 @@ function receiptCanvas(sub,rows,width,k){
   center(shop.name,font(true,34),40);center(shop.address,font(false,22),28);center(shop.phone,font(false,22),28);center(sub,font(false,22),30);rule();
   rows.forEach(([name,mid,tk,bold])=>{const f=font(bold,26),ls=wrap(name,mid?W-32:W*.6,f);
     ls.forEach(l=>{y+=32;line(l,16,f,"left")});if(mid){y+=30;line(mid,16,font(false,22),"left")}line(String(tk),W-16,f,"right")});
-  rule();center("ধন্যবাদ",font(false,24),32);
+  rule();center(tr("ধন্যবাদ"),font(false,24),32);
   c.width=W*k;c.height=(y+48)*k;x.scale(k,k);x.fillStyle="#fff";x.fillRect(0,0,W,y+48);x.fillStyle="#000";ops.forEach(o=>o());return c;
 }
 /* ESC/POS raster in bands, so Bangla prints as a picture */
@@ -3368,9 +3379,18 @@ async function printReceipt(day,sub,rows){
       if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else await dls.save({filename:f.name,data:blob})}
     else{const h=p.width*c.height/c.width,pdf=new jspdf.jsPDF({unit:"mm",format:[p.width,h],orientation:h<p.width?"landscape":"portrait"});pdf.addImage(c,"PNG",0,0,p.width,h);await dls.save({filename:file+".pdf",data:pdf.output("blob")})}
   }catch(e){if(e&&(e.name==="AbortError"||e.name==="NotFoundError"))return;btDev=usbDev=null;
-    alert("প্রিন্ট হয়নি। প্রিন্টার চালু আছে কিনা দেখুন, অথবা অন্য সংযোগ (ছবি শেয়ার) বেছে নিন।")}
+    alert(tr("প্রিন্ট হয়নি। প্রিন্টার চালু আছে কিনা দেখুন, অথবা অন্য সংযোগ (ছবি শেয়ার) বেছে নিন।"))}
 }
-$("prTest").onclick=()=>printReceipt(today(),"টেস্ট প্রিন্ট",[["Milk Tea","2 × 20",40],["মোট","",40,true]]);
+$("prTest").onclick=()=>printReceipt(today(),tr("টেস্ট প্রিন্ট"),[["Milk Tea","2 × 20",40],["মোট","",40,true]]);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const baseSetLang=setLang;
+function applyLang(){
+  translatePage();setMode(gMode);
+  if(!started)return;
+  drawWeb();drawOffers();drawItems();drawPrinters();
+  if(editOffer)$("ofAdd").textContent=tr("অফার সেভ করুন");
+}
+setLang=l=>{baseSetLang(l);applyLang()};
+applyLang();
 </script>
 </body></html>
