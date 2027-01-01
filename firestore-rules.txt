@@ -50,6 +50,14 @@ service cloud.firestore {
         allow read, write: if part in ['sales','expenses','items','menu'] && (owner(sid) || staff(sid));
       }
     }
+    // a customer's own profile and order history: only that customer
+    match /customers/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if signedIn() && request.auth.uid == uid && request.resource.data.get('photo', '').size() < 100000;
+      match /orders/{oid} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
     match /invites/{email} {
       allow get: if signedIn() && (request.auth.token.email == email || (resource != null && resource.data.shop == request.auth.uid));
       allow create: if signedIn() && request.resource.data.shop == request.auth.uid;
