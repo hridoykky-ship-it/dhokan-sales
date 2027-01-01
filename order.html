@@ -74,7 +74,7 @@ label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:3p
 </style></head><body>
 <div class="wrap">
   <header class="top anim">
-    <h1 class="brand"><svg viewBox="0 0 24 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 2v10c0 3 2 5 7 5s7-2 7-5V2M12 2v30"/></svg><span id="shop">Menu</span></h1>
+    <h1 class="brand"><img id="logo" alt="" hidden style="width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--gold);background:#fff"><svg id="fork" viewBox="0 0 24 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 2v10c0 3 2 5 7 5s7-2 7-5V2M12 2v30"/></svg><span id="shop">Menu</span></h1>
     <p class="tag" id="tag"></p><p class="where" id="info"></p>
   </header>
   <p id="msg" role="status">…</p>
@@ -181,6 +181,7 @@ function filter(){
 function build(){
   lang=shop.lang==="en"?"en":"bn";document.documentElement.lang=lang;document.body.dataset.theme=shop.theme||"navy";
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T(e.dataset.t));$("find").placeholder=T("find");$("find").setAttribute("aria-label",T("find"));
+  const pic=/^data:image\//.test(shop.logo||"")?shop.logo:"";$("logo").hidden=!pic;$("fork").style.display=pic?"none":"";if(pic)$("logo").src=pic;
   $("shop").textContent=shop.name;document.title=shop.name;$("tag").textContent=shop.tagline||"";
   $("info").textContent=[shop.address,T("hours")+": "+clock(shop.open)+" – "+clock(shop.close)].filter(Boolean).join(" · ");
   const ok=new Set(available().map(x=>key(x.n,x.p)));let gone=false;[...cart.keys()].forEach(k=>{if(!ok.has(k)){cart.delete(k);gone=true}});

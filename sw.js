@@ -1,4 +1,4 @@
-const C="dhokan-12";
+const C="dhokan-13";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("dhokan-")&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 self.addEventListener("fetch",e=>{
