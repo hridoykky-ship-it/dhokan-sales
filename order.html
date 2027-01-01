@@ -9,16 +9,17 @@ body[data-theme="black"]{--bg:#131313;--surface:#1f1e1c;--line:#3b362b;--fg:#f6f
 body[data-theme="light"]{--bg:#fbf8f2;--surface:#fff;--line:#e6dfd0;--fg:#1c1a16;--mute:#6f6759;--gold:#b4531a;--ink:#fff;--bad:#c0213a;--ok:#15803d;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:120px}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body);padding:0 16px}
+body{overflow-anchor:none;margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body);padding:0 16px}
 .wrap{max-width:40rem;margin:0 auto}
 h1,h2,h3,p{margin:0}
 input,select,textarea,button{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 button{cursor:pointer;transition:transform .15s,background .2s}button:active{transform:scale(.94)}button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.top{padding:26px 0 14px}
-.brand{display:flex;align-items:center;gap:12px;font:700 2.6rem/1.05 var(--disp);color:var(--gold);text-transform:uppercase;overflow-wrap:anywhere}
-.brand svg{width:2.2rem;height:3.1rem;flex:none}
-.tag{margin-top:8px;color:var(--gold);font-weight:500}.where{color:var(--mute);font-size:.9rem}
+.top{padding:14px 0 6px}
+.searching{display:none!important}#results .sec{margin-top:12px}#results{min-height:70vh}
+.brand{display:flex;align-items:center;gap:12px;font:700 clamp(1.6rem,8vw,2.3rem)/1.1 var(--disp);color:var(--gold);text-transform:uppercase;overflow-wrap:anywhere}
+.brand svg{width:1.6rem;height:2.3rem;flex:none}
+.tag{margin-top:4px;color:var(--gold);font-weight:500;font-size:.95rem}.where{color:var(--mute);font-size:.8rem}
 #msg{color:var(--bad);text-align:center;font-weight:700}
 .nav{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--line)}
 .nav input{width:100%;max-width:40rem;display:block;margin:0 auto 8px}
@@ -85,6 +86,7 @@ label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:3p
 <div class="wrap">
 <form id="f" hidden novalidate>
   <button type="button" class="card" id="reorder" hidden data-t="reorder"></button>
+  <div id="results" hidden></div>
   <div id="offers"></div>
   <div id="menu"></div>
   <section class="card" id="checkout"><h2 data-t="yourOrder"></h2><div id="cart"></div><b id="sum"></b></section>
@@ -114,11 +116,11 @@ const $=id=>document.getElementById(id);
 firebase.initializeApp({apiKey:"AIzaSyBaOtAG4U9K64VtcCXlzH9Bf2IVIm8OpLc",authDomain:"dhokan-sales.firebaseapp.com",projectId:"dhokan-sales",appId:"1:681221727457:web:a1147148bd0d4d54fd83a0"},"customer");
 const fs=firebase.app("customer").firestore();
 const sid=new URLSearchParams(location.search).get("s");
-const L={bn:{yourNo:"আপনার অর্ডার নম্বর",again:"আরেকটা অর্ডার দিন",reorder:"↻ আগের অর্ডার আবার দিন",yourOrder:"আপনার অর্ডার",delivery:"ডেলিভারি",dine:"দোকানে বসে",name:"আপনার নাম",phone:"মোবাইল নম্বর",area:"এলাকা",address:"পুরো ঠিকানা (বাসা, রোড)",table:"টেবিল নম্বর",note:"বিশেষ অনুরোধ (না দিলেও চলবে)",payment:"পেমেন্ট",how:"কিভাবে দেবেন",counter:"কাউন্টারে",send:"অর্ডার পাঠান",order:"অর্ডার করুন →",find:"খাবার খুঁজুন",offers:"অফার",price:"দাম টাকায়",save:v=>v+" TK বাঁচবে",special:"স্পেশাল",new:"নতুন",out:"আজ নেই",empty:"মেনু থেকে + চাপুন",food:"খাবার",fee:"ডেলিভারি",total:"মোট",items:n=>n+"টি",hours:"অর্ডার",
+const L={bn:{yourNo:"আপনার অর্ডার নম্বর",again:"আরেকটা অর্ডার দিন",reorder:"↻ আগের অর্ডার আবার দিন",yourOrder:"আপনার অর্ডার",delivery:"ডেলিভারি",dine:"দোকানে বসে",name:"আপনার নাম",phone:"মোবাইল নম্বর",area:"এলাকা",address:"পুরো ঠিকানা (বাসা, রোড)",table:"টেবিল নম্বর",note:"বিশেষ অনুরোধ (না দিলেও চলবে)",payment:"পেমেন্ট",how:"কিভাবে দেবেন",counter:"কাউন্টারে",send:"অর্ডার পাঠান",order:"অর্ডার করুন →",find:"খাবার খুঁজুন",result:n=>n+"টা পাওয়া গেছে",nothing:"এই নামে কিছু নেই। অন্য অক্ষর লিখে দেখুন।",offers:"অফার",price:"দাম টাকায়",save:v=>v+" TK বাঁচবে",special:"স্পেশাল",new:"নতুন",out:"আজ নেই",empty:"মেনু থেকে + চাপুন",food:"খাবার",fee:"ডেলিভারি",total:"মোট",items:n=>n+"টি",hours:"অর্ডার",
   closedNow:"দোকান এখন বন্ধ। মেনু দেখতে পারেন।",closedHours:(a,b)=>"এখন অর্ডার নেওয়া বন্ধ। "+a+" থেকে "+b+" এর মধ্যে আসুন।",bk:(n,t)=>"bKash অ্যাপে Payment অপশনে "+n+" নম্বরে "+t+" TK দিন, তারপর TrxID লিখুন।",noBk:"এই দোকানে bKash এখনো চালু হয়নি।",removed:"কিছু আইটেম এখন আর নেই বা দাম বদলেছে, তাই বাদ দেওয়া হলো।",
   eCart:"আগে খাবার বাছুন।",eName:"নাম লিখুন।",ePhone:"১১ সংখ্যার মোবাইল নম্বর লিখুন।",eMin:m=>"ডেলিভারিতে কমপক্ষে "+m+" TK-র খাবার নিতে হবে।",eArea:"এলাকা বাছুন।",eAddr:"ঠিকানা লিখুন।",eTable:"টেবিল নম্বর লিখুন।",eTrx:"bKash-এর TrxID ঠিকমতো লিখুন।",sending:"পাঠানো হচ্ছে…",eSend:"অর্ডার পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা দোকানে ফোন করুন।",
   sNew:"⏳ অর্ডার পাঠানো হয়েছে",sYes:"✅ অর্ডার গ্রহণ হয়েছে",sNo:"✖ অর্ডার বাতিল হয়েছে",wait:"দোকান এখনো দেখেনি। একটু অপেক্ষা করুন।",eta:(m,t)=>"প্রস্তুত হতে আনুমানিক "+m+" মিনিট"+(t?" ("+t+" নাগাদ)":""),then:", তারপর ডেলিভারি",why:"কারণ: ",refund:" টাকা পাঠিয়ে থাকলে ফেরতের জন্য দোকানে যোগাযোগ করুন।",shopCall:" দোকান: ",keep:" এই পেজ খোলা রাখুন, অথবা এই ফোনেই লিংকটা আবার খুলুন।",noState:"অবস্থা আনা যাচ্ছে না। ইন্টারনেট দেখে পেজটা আবার খুলুন।",call:"কল করুন",badLink:"লিংকটা ঠিক নেই। দোকান থেকে সঠিক লিংক নিন।",notReady:"এই দোকানে অনলাইন অর্ডার এখনো চালু হয়নি।",noMenu:"মেনু আনা যায়নি। পরে আবার চেষ্টা করুন।"},
- en:{yourNo:"Your order number",again:"Place another order",reorder:"↻ Order the same as last time",yourOrder:"Your order",delivery:"Delivery",dine:"Dine in",name:"Your name",phone:"Mobile number",area:"Area",address:"Full address (house, road)",table:"Table number",note:"Special request (optional)",payment:"Payment",how:"How will you pay",counter:"At the counter",send:"Send order",order:"Order now →",find:"Search food",offers:"Offers",price:"price in Tk",save:v=>"Save Tk "+v,special:"Special",new:"New",out:"Not today",empty:"Tap + on the menu",food:"Food",fee:"Delivery",total:"Total",items:n=>n+(n===1?" item":" items"),hours:"Orders",
+ en:{yourNo:"Your order number",again:"Place another order",reorder:"↻ Order the same as last time",yourOrder:"Your order",delivery:"Delivery",dine:"Dine in",name:"Your name",phone:"Mobile number",area:"Area",address:"Full address (house, road)",table:"Table number",note:"Special request (optional)",payment:"Payment",how:"How will you pay",counter:"At the counter",send:"Send order",order:"Order now →",find:"Search food",result:n=>n+" found",nothing:"Nothing by that name. Try other letters.",offers:"Offers",price:"price in Tk",save:v=>"Save Tk "+v,special:"Special",new:"New",out:"Not today",empty:"Tap + on the menu",food:"Food",fee:"Delivery",total:"Total",items:n=>n+(n===1?" item":" items"),hours:"Orders",
   closedNow:"The shop is closed right now. You can still see the menu.",closedHours:(a,b)=>"Ordering is closed now. Please order between "+a+" and "+b+".",bk:(n,t)=>"In the bKash app choose Payment, send Tk "+t+" to "+n+", then type the TrxID.",noBk:"bKash is not set up for this shop yet.",removed:"Some items are no longer available or changed price, so they were removed.",
   eCart:"Choose some food first.",eName:"Please enter your name.",ePhone:"Enter an 11 digit mobile number.",eMin:m=>"Delivery needs at least Tk "+m+" of food.",eArea:"Choose your area.",eAddr:"Enter your address.",eTable:"Enter your table number.",eTrx:"Check the bKash TrxID.",sending:"Sending…",eSend:"The order could not be sent. Check your internet and try again, or call the shop.",
   sNew:"⏳ Order sent",sYes:"✅ Order accepted",sNo:"✖ Order cancelled",wait:"The shop has not seen it yet. Please wait.",eta:(m,t)=>"Ready in about "+m+" minutes"+(t?" (around "+t+")":""),then:", then delivery",why:"Reason: ",refund:" If you already paid, contact the shop for a refund.",shopCall:" Shop: ",keep:" Keep this page open, or open the link again on this phone.",noState:"Could not get the status. Check your internet and reopen the page.",call:"Call",badLink:"This link is not right. Ask the shop for the correct one.",notReady:"This shop has not started online ordering yet.",noMenu:"Could not load the menu. Please try again later."}};
@@ -147,7 +149,7 @@ function control(name,price){
     const q=cart.get(key(name,price)),p=el("button","+","add"+(q?" has":""));p.type="button";p.setAttribute("aria-label",name+" +");p.onclick=()=>step(name,price,1);
     const kids=[];if(q){const m=el("button","−");m.type="button";m.setAttribute("aria-label",name+" −");m.onclick=()=>step(name,price,-1);kids.push(m,el("b",q.qty,pop?"pop":""))}
     if(pop&&q)p.classList.add("pop");box.replaceChildren(...kids,p)};
-  fill(false);const k=key(name,price);if(!ctls.has(k))ctls.set(k,[]);ctls.get(k).push(fill);return box;
+  fill.box=box;fill(false);const k=key(name,price);if(!ctls.has(k))ctls.set(k,[]);ctls.get(k).push(fill);return box;
 }
 function row(o){
   const r=el("div",null,"row"+(o.o?" out":"")),n=el("span",o.n,"nm");
@@ -161,9 +163,19 @@ function offerCard(o){
   const f=el("div",null,"ofoot"),w=el("div",null,"was");if(o.was>o.price){w.append(el("s","Tk "+o.was),el("b",T("save")(o.was-o.price)))}
   f.append(w,el("div","Tk "+o.price,"now"),control(o.title,o.price));a.append(f);a.dataset.q=(o.title+" "+(o.items||[]).join(" ")).toLowerCase();return a;
 }
+/* search: names that start with the typed letters first, then any later word that does */
+const rank=(name,q)=>{const n=name.toLowerCase();return n.startsWith(q)?0:n.split(/[\s\/()&+-]+/).some(w=>w.startsWith(q))?1:n.includes(" "+q)?1:-1};
+const found=(list,name,q)=>list.map(x=>[rank(name(x),q),x]).filter(a=>a[0]>=0).sort((a,b)=>a[0]-b[0]||name(a[1]).localeCompare(name(b[1]))).map(a=>a[1]);
 function filter(){
-  const q=$("find").value.trim().toLowerCase();
-  document.querySelectorAll("#offers section,#menu section").forEach(s=>{let any=false;s.querySelectorAll("[data-q]").forEach(x=>{const hit=!q||x.dataset.q.includes(q);x.hidden=!hit;if(hit){any=true;if(q)x.classList.add("in")}});s.hidden=!any});
+  if(!shop)return;const q=$("find").value.trim().toLowerCase().replace(/\s+/g," "),box=$("results");
+  ctls.forEach((v,k)=>ctls.set(k,v.filter(f=>f.box.isConnected&&!box.contains(f.box))));
+  $("offers").hidden=$("menu").hidden=$("chips").hidden=!!q;box.hidden=!q;$("reorder").classList.toggle("searching",!!q);
+  if(!q){box.replaceChildren();return}
+  const offers=found(shop.offers||[],o=>o.title,q),items=found(shop.menu.flatMap(c=>c.i),o=>o.n,q),s=section("s-found",T("result")(offers.length+items.length),T("price"));
+  offers.forEach(o=>s.append(offerCard(o)));items.forEach(o=>s.append(row(o)));
+  if(!offers.length&&!items.length)s.append(el("p",T("nothing"),"sub"));
+  box.replaceChildren(s);
+  const jump=()=>scrollTo({top:$("f").offsetTop-$("nav").offsetHeight,behavior:"instant"});jump();requestAnimationFrame(jump);
 }
 /* draws the whole menu; only runs when the shop's data changes */
 function build(){
