@@ -1,52 +1,112 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>অর্ডার করুন</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap">
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Menu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Oswald:wght@500;600;700&family=Hind+Siliguri:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:#f5f7fb;--card:#fff;--fg:#17202e;--mute:#667085;--line:#e4e7ee;--accent:#0f766e;--on:#fff;--due:#dc2626}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1420;--card:#182032;--fg:#eef2f8;--mute:#9aa6bb;--line:#2a3550;--accent:#2dd4bf;--on:#04201c;--due:#fb7185}}
+:root{--bg:#13203b;--surface:#1b2c4f;--line:#31477a;--fg:#f4f6fb;--mute:#a8b7d6;--gold:#f7c82e;--ink:#171200;--bad:#ff8f9c;--ok:#4ade80;color-scheme:dark;
+  --disp:'Oswald','Hind Siliguri','Arial Narrow',sans-serif;--body:'DM Sans','Hind Siliguri',system-ui,sans-serif}
+body[data-theme="black"]{--bg:#131313;--surface:#1f1e1c;--line:#3b362b;--fg:#f6f1e7;--mute:#b3aa98;--gold:#e0b44c}
+body[data-theme="light"]{--bg:#fbf8f2;--surface:#fff;--line:#e6dfd0;--fg:#1c1a16;--mute:#6f6759;--gold:#b4531a;--ink:#fff;--bad:#c0213a;--ok:#15803d;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Hind Siliguri",system-ui,sans-serif;padding:16px}
-main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-h1{margin:0;text-align:center;color:var(--accent)}h2{margin:0 0 6px;font-size:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
-input,select,textarea,button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
-label{display:flex;flex-direction:column;font-size:14px;color:var(--mute)}
-.row{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
-.row span{flex:1;min-width:0;overflow-wrap:anywhere}.row button{width:42px}
-.primary,[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body);padding:0 16px}
+.wrap{max-width:40rem;margin:0 auto}
+h1,h2,h3,p{margin:0}
+input,select,textarea,button{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+button{cursor:pointer;transition:transform .15s,background .2s}button:active{transform:scale(.94)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{padding:26px 0 14px}
+.brand{display:flex;align-items:center;gap:12px;font:700 2.6rem/1.05 var(--disp);color:var(--gold);text-transform:uppercase;overflow-wrap:anywhere}
+.brand svg{width:2.2rem;height:3.1rem;flex:none}
+.tag{margin-top:8px;color:var(--gold);font-weight:500}.where{color:var(--mute);font-size:.9rem}
+#msg{color:var(--bad);text-align:center;font-weight:700}
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--line)}
+.nav input{width:100%;max-width:40rem;display:block;margin:0 auto 8px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:40rem;margin:0 auto}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border-radius:999px;padding:6px 15px;font-weight:500}
+.chip.on,.primary,[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700}
+.sec{margin-top:28px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--gold);padding-bottom:5px;margin-bottom:6px}
+h2{font:600 1.55rem var(--disp);letter-spacing:.05em;text-transform:uppercase;color:var(--gold)}
+.unit{color:var(--mute);font-size:.8rem}
+.offer{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.offer::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.13) 50%,transparent 65%);transform:translateX(-100%);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+h3{font:600 1.4rem/1.2 var(--disp);text-transform:uppercase}
+.sub{color:var(--mute);font-size:.9rem}
+.offer ul{margin:0;padding:0;list-style:none}.offer li::before{content:"+ ";color:var(--gold);font-weight:700}
+.ofoot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.was{color:var(--mute);font-size:.9rem}.was b{display:block;color:var(--fg)}
+.now{background:var(--gold);color:var(--ink);border-radius:12px;padding:2px 14px;font:700 2.1rem var(--disp);margin-left:auto}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;min-height:56px}
+.row .nm{min-width:0;overflow-wrap:anywhere}
+.dots{flex:1;min-width:8px;border-bottom:2px dotted var(--line)}
+.pr{font-weight:700;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:.7rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;background:var(--gold);color:var(--ink);vertical-align:middle}
+.badge.new{background:var(--ok);color:#06240f}.badge.off{background:var(--line);color:var(--fg)}
+.row.out .nm,.row.out .pr{opacity:.5}
+.ctl{display:flex;align-items:center;gap:7px}.ctl button{width:40px;height:40px;padding:0;border-radius:50%;font-size:1.3rem;line-height:1}
+.ctl .add{border-color:var(--gold);color:var(--gold)}.ctl .add.has{background:var(--gold);color:var(--ink)}
+.ctl b{min-width:1.3em;text-align:center}
+.pop{animation:pop .35s ease}@keyframes pop{40%{transform:scale(1.3)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.card input,.card select,.card textarea,.card button:not(.primary):not([aria-pressed="true"]){background:var(--bg)}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:3px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stack{display:flex;flex-direction:column;gap:14px}
-#msg{color:var(--due);text-align:center;margin:0;font-weight:700}
-.big{font-size:52px;font-weight:700;text-align:center;color:var(--accent)}
+.cl{display:flex;justify-content:space-between;gap:10px}
+#send{font-size:1.15rem;padding:14px}
+.big{font:700 56px var(--disp);text-align:center;color:var(--gold)}
+#done{text-align:center;animation:up .5s ease both}
+.tick{width:88px;height:88px;margin:0 auto;color:var(--ok)}
+.tick circle,.tick path{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:230;stroke-dashoffset:230;animation:draw .9s ease forwards}
+.tick path{animation-delay:.6s}@keyframes draw{to{stroke-dashoffset:0}}
+.wait{width:44px;height:44px;margin:0 auto;border:4px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+.foot{margin-top:30px;padding:18px 0 110px;border-top:1px solid var(--line);color:var(--mute);font-size:.92rem;display:flex;flex-direction:column;gap:8px}
+.foot a{color:var(--gold);text-decoration:none;font-weight:700}
+.links{display:flex;gap:18px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));animation:slide .35s ease}
+#bar button{display:flex;justify-content:space-between;width:100%;max-width:40rem;margin:0 auto;font-weight:700;font-size:1.1rem;padding:13px 18px}
+@keyframes slide{from{transform:translateY(100%)}}@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.anim{animation:up .6s ease both}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.tick circle,.tick path{stroke-dashoffset:0}}
 </style></head><body>
-<main>
-<h1 id="shop">মেনু</h1>
-<small id="info" style="text-align:center;color:var(--mute)"></small>
-<p id="msg" role="status">লোড হচ্ছে…</p>
-<div id="done" class="card" hidden role="status"><h2 id="doneH">অর্ডার পাঠানো হয়েছে</h2><div>আপনার অর্ডার নম্বর</div><div class="big" id="doneNo"></div><b id="doneState"></b><div id="doneText"></div><button type="button" id="again">আরেকটা অর্ডার দিন</button></div>
-<form id="f" hidden>
-<div class="stack">
-<section class="card" id="menu"></section>
-<section class="card"><h2>আপনার অর্ডার</h2><div id="cart"></div><b id="sum"></b></section>
-<section class="card">
-  <div class="two"><button type="button" id="tDel">ডেলিভারি</button><button type="button" id="tDine">দোকানে বসে</button></div>
-  <label>আপনার নাম<input id="name" maxlength="60" required autocomplete="name"></label>
-  <label>মোবাইল নম্বর<input id="phone" inputmode="tel" maxlength="14" required autocomplete="tel" placeholder="01XXXXXXXXX"></label>
-  <label id="areaRow">এলাকা<select id="area"></select></label>
-  <label id="addrRow">পুরো ঠিকানা (বাসা, রোড)<textarea id="address" rows="2" maxlength="200"></textarea></label>
-  <label id="tableRow">টেবিল নম্বর<input id="table" maxlength="10"></label>
-  <label>বিশেষ অনুরোধ (না দিলেও চলবে)<input id="note" maxlength="200" placeholder="যেমন: ঝাল কম"></label>
-</section>
-<section class="card"><h2>পেমেন্ট</h2>
-  <label id="payRow">কিভাবে দেবেন<select id="pay"><option value="counter">কাউন্টারে</option><option value="bkash">bKash</option></select></label>
-  <div id="bkBox"><div id="bkText"></div><label>TrxID<input id="trx" maxlength="30" autocapitalize="characters"></label></div>
-</section>
-<b id="msg2" role="alert" style="color:var(--due);text-align:center"></b>
-<button class="primary" id="send">অর্ডার পাঠান</button>
+<div class="wrap">
+  <header class="top anim">
+    <h1 class="brand"><svg viewBox="0 0 24 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 2v10c0 3 2 5 7 5s7-2 7-5V2M12 2v30"/></svg><span id="shop">Menu</span></h1>
+    <p class="tag" id="tag"></p><p class="where" id="info"></p>
+  </header>
+  <p id="msg" role="status">…</p>
+  <div id="done" class="card" hidden role="status">
+    <div id="anim"></div><h2 id="doneH"></h2><div data-t="yourNo"></div><div class="big" id="doneNo"></div><b id="doneState"></b><div id="doneText"></div><button type="button" id="again" data-t="again"></button>
+  </div>
 </div>
+<div class="nav" id="nav" hidden><input id="find" type="search" autocomplete="off"><div class="chips" id="chips"></div></div>
+<div class="wrap">
+<form id="f" hidden novalidate>
+  <button type="button" class="card" id="reorder" hidden data-t="reorder"></button>
+  <div id="offers"></div>
+  <div id="menu"></div>
+  <section class="card" id="checkout"><h2 data-t="yourOrder"></h2><div id="cart"></div><b id="sum"></b></section>
+  <section class="card">
+    <div class="two"><button type="button" id="tDel" data-t="delivery"></button><button type="button" id="tDine" data-t="dine"></button></div>
+    <label><span data-t="name"></span><input id="name" maxlength="60" autocomplete="name"></label>
+    <label><span data-t="phone"></span><input id="phone" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="01XXXXXXXXX"></label>
+    <label id="areaRow"><span data-t="area"></span><select id="area"></select></label>
+    <label id="addrRow"><span data-t="address"></span><textarea id="address" rows="2" maxlength="200"></textarea></label>
+    <label id="tableRow"><span data-t="table"></span><input id="table" maxlength="10"></label>
+    <label><span data-t="note"></span><input id="note" maxlength="200"></label>
+  </section>
+  <section class="card"><h2 data-t="payment"></h2>
+    <label id="payRow"><span data-t="how"></span><select id="pay"><option value="counter" data-t="counter"></option><option value="bkash">bKash</option></select></label>
+    <div id="bkBox" class="two" style="grid-template-columns:1fr"><div id="bkText"></div><label>TrxID<input id="trx" maxlength="30" autocapitalize="characters"></label></div>
+    <b id="msg2" role="alert" style="color:var(--bad);text-align:center"></b>
+    <button class="primary" id="send" data-t="send"></button>
+  </section>
 </form>
-</main>
+<footer class="foot" id="foot" hidden></footer>
+</div>
+<div id="bar" hidden><button type="button" class="primary" id="go"><span id="barSum"></span><span data-t="order"></span></button></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -54,75 +114,147 @@ const $=id=>document.getElementById(id);
 firebase.initializeApp({apiKey:"AIzaSyBaOtAG4U9K64VtcCXlzH9Bf2IVIm8OpLc",authDomain:"dhokan-sales.firebaseapp.com",projectId:"dhokan-sales",appId:"1:681221727457:web:a1147148bd0d4d54fd83a0"},"customer");
 const fs=firebase.app("customer").firestore();
 const sid=new URLSearchParams(location.search).get("s");
-let shop=null,type="delivery",cart=new Map(),busy=false;
+const L={bn:{yourNo:"আপনার অর্ডার নম্বর",again:"আরেকটা অর্ডার দিন",reorder:"↻ আগের অর্ডার আবার দিন",yourOrder:"আপনার অর্ডার",delivery:"ডেলিভারি",dine:"দোকানে বসে",name:"আপনার নাম",phone:"মোবাইল নম্বর",area:"এলাকা",address:"পুরো ঠিকানা (বাসা, রোড)",table:"টেবিল নম্বর",note:"বিশেষ অনুরোধ (না দিলেও চলবে)",payment:"পেমেন্ট",how:"কিভাবে দেবেন",counter:"কাউন্টারে",send:"অর্ডার পাঠান",order:"অর্ডার করুন →",find:"খাবার খুঁজুন",offers:"অফার",price:"দাম টাকায়",save:v=>v+" TK বাঁচবে",special:"স্পেশাল",new:"নতুন",out:"আজ নেই",empty:"মেনু থেকে + চাপুন",food:"খাবার",fee:"ডেলিভারি",total:"মোট",items:n=>n+"টি",hours:"অর্ডার",
+  closedNow:"দোকান এখন বন্ধ। মেনু দেখতে পারেন।",closedHours:(a,b)=>"এখন অর্ডার নেওয়া বন্ধ। "+a+" থেকে "+b+" এর মধ্যে আসুন।",bk:(n,t)=>"bKash অ্যাপে Payment অপশনে "+n+" নম্বরে "+t+" TK দিন, তারপর TrxID লিখুন।",noBk:"এই দোকানে bKash এখনো চালু হয়নি।",removed:"কিছু আইটেম এখন আর নেই বা দাম বদলেছে, তাই বাদ দেওয়া হলো।",
+  eCart:"আগে খাবার বাছুন।",eName:"নাম লিখুন।",ePhone:"১১ সংখ্যার মোবাইল নম্বর লিখুন।",eMin:m=>"ডেলিভারিতে কমপক্ষে "+m+" TK-র খাবার নিতে হবে।",eArea:"এলাকা বাছুন।",eAddr:"ঠিকানা লিখুন।",eTable:"টেবিল নম্বর লিখুন।",eTrx:"bKash-এর TrxID ঠিকমতো লিখুন।",sending:"পাঠানো হচ্ছে…",eSend:"অর্ডার পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা দোকানে ফোন করুন।",
+  sNew:"⏳ অর্ডার পাঠানো হয়েছে",sYes:"✅ অর্ডার গ্রহণ হয়েছে",sNo:"✖ অর্ডার বাতিল হয়েছে",wait:"দোকান এখনো দেখেনি। একটু অপেক্ষা করুন।",eta:(m,t)=>"প্রস্তুত হতে আনুমানিক "+m+" মিনিট"+(t?" ("+t+" নাগাদ)":""),then:", তারপর ডেলিভারি",why:"কারণ: ",refund:" টাকা পাঠিয়ে থাকলে ফেরতের জন্য দোকানে যোগাযোগ করুন।",shopCall:" দোকান: ",keep:" এই পেজ খোলা রাখুন, অথবা এই ফোনেই লিংকটা আবার খুলুন।",noState:"অবস্থা আনা যাচ্ছে না। ইন্টারনেট দেখে পেজটা আবার খুলুন।",call:"কল করুন",badLink:"লিংকটা ঠিক নেই। দোকান থেকে সঠিক লিংক নিন।",notReady:"এই দোকানে অনলাইন অর্ডার এখনো চালু হয়নি।",noMenu:"মেনু আনা যায়নি। পরে আবার চেষ্টা করুন।"},
+ en:{yourNo:"Your order number",again:"Place another order",reorder:"↻ Order the same as last time",yourOrder:"Your order",delivery:"Delivery",dine:"Dine in",name:"Your name",phone:"Mobile number",area:"Area",address:"Full address (house, road)",table:"Table number",note:"Special request (optional)",payment:"Payment",how:"How will you pay",counter:"At the counter",send:"Send order",order:"Order now →",find:"Search food",offers:"Offers",price:"price in Tk",save:v=>"Save Tk "+v,special:"Special",new:"New",out:"Not today",empty:"Tap + on the menu",food:"Food",fee:"Delivery",total:"Total",items:n=>n+(n===1?" item":" items"),hours:"Orders",
+  closedNow:"The shop is closed right now. You can still see the menu.",closedHours:(a,b)=>"Ordering is closed now. Please order between "+a+" and "+b+".",bk:(n,t)=>"In the bKash app choose Payment, send Tk "+t+" to "+n+", then type the TrxID.",noBk:"bKash is not set up for this shop yet.",removed:"Some items are no longer available or changed price, so they were removed.",
+  eCart:"Choose some food first.",eName:"Please enter your name.",ePhone:"Enter an 11 digit mobile number.",eMin:m=>"Delivery needs at least Tk "+m+" of food.",eArea:"Choose your area.",eAddr:"Enter your address.",eTable:"Enter your table number.",eTrx:"Check the bKash TrxID.",sending:"Sending…",eSend:"The order could not be sent. Check your internet and try again, or call the shop.",
+  sNew:"⏳ Order sent",sYes:"✅ Order accepted",sNo:"✖ Order cancelled",wait:"The shop has not seen it yet. Please wait.",eta:(m,t)=>"Ready in about "+m+" minutes"+(t?" (around "+t+")":""),then:", then delivery",why:"Reason: ",refund:" If you already paid, contact the shop for a refund.",shopCall:" Shop: ",keep:" Keep this page open, or open the link again on this phone.",noState:"Could not get the status. Check your internet and reopen the page.",call:"Call",badLink:"This link is not right. Ask the shop for the correct one.",notReady:"This shop has not started online ordering yet.",noMenu:"Could not load the menu. Please try again later."}};
+const REASONS={"আইটেম শেষ":"Item finished","TrxID মেলেনি":"TrxID did not match","ডেলিভারি এলাকার বাইরে":"Outside delivery area","এখন খুব ব্যস্ত":"Too busy right now","কাস্টমারকে পাওয়া যায়নি":"Could not reach you","দাম মেলেনি":"Price did not match"};
+let shop=null,type="delivery",cart=new Map(),busy=false,order=null,stop=null,seen=false,shownState="",ctls=new Map();
+let lang="bn";const T=k=>L[lang][k];
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const say=t=>{$("msg").textContent=$("msg2").textContent=t||""};
 const dhaka=()=>new Date(Date.now()+6*3600000);
 const isOpen=()=>{const h=dhaka().getUTCHours();return h>=shop.open&&h<shop.close};
 const clock=h=>(h%12||12)+":00 "+(h<12||h===24?"AM":"PM");
+const time=ms=>{const d=new Date(ms+6*3600000),h=d.getUTCHours();return (h%12||12)+":"+String(d.getUTCMinutes()).padStart(2,"0")+" "+(h<12?"AM":"PM")};
 const digits=s=>s.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[\s-]/g,"").replace(/^\+?88/,"");
 const sub=()=>[...cart.values()].reduce((a,l)=>a+l.qty*l.price,0);
 const fee=()=>type==="delivery"?shop.charge:0;
-const store="order_"+sid,at=ms=>new Date(ms+6*3600000),time=ms=>{const d=at(ms),h=d.getUTCHours();return (h%12||12)+":"+String(d.getUTCMinutes()).padStart(2,"0")+" "+(h<12?"AM":"PM")};
-let order=null,stop=null;
-function status(){
-  if(!order)return;const call=shop&&shop.phone?" দোকান: "+shop.phone:"";
-  $("doneH").textContent=order.status==="accepted"?"✅ অর্ডার গ্রহণ হয়েছে":order.status==="rejected"?"✖ অর্ডার বাতিল হয়েছে":"⏳ অর্ডার পাঠানো হয়েছে";
-  $("doneNo").textContent="#"+order.no;
-  $("doneState").textContent=order.status==="accepted"?"প্রস্তুত হতে আনুমানিক "+order.eta+" মিনিট"+(order.decidedAt?" ("+time(order.decidedAt+order.eta*60000)+" নাগাদ)":"")+(order.type==="delivery"?", তারপর ডেলিভারি":""):order.status==="rejected"?"কারণ: "+order.reason:"দোকান এখনো দেখেনি। একটু অপেক্ষা করুন।";
-  $("doneText").textContent="মোট "+order.total+" TK।"+(order.status==="rejected"&&order.pay==="bkash"?" টাকা পাঠিয়ে থাকলে ফেরতের জন্য দোকানে যোগাযোগ করুন।":"")+call+(order.status==="new"?" এই পেজ খোলা রাখুন, অথবা এই ফোনেই লিংকটা আবার খুলুন।":"");
+const key=(n,p)=>n+"|"+p;
+/* everything that can be ordered right now */
+const available=()=>[...(shop.offers||[]).map(o=>({n:o.title,p:o.price})),...shop.menu.flatMap(c=>c.i.filter(i=>!i.o).map(i=>({n:i.n,p:i.p})))];
+const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -5% 0px"}):null;
+const reveal=(e,i)=>{if(seen||!io)return e;e.classList.add("rv");e.style.transitionDelay=(i%5)*60+"ms";io.observe(e);return e};
+function step(name,price,n,btn){
+  const k=key(name,price),l=cart.get(k)||{item:name,price,qty:0};l.qty+=n;if(l.qty>0)cart.set(k,l);else cart.delete(k);say("");refresh(k);
 }
-function track(id){
-  $("f").hidden=true;$("done").hidden=false;
-  stop=fs.doc("shops/"+sid+"/online/"+id).onSnapshot(d=>{
-    if(!d.exists){if(!d.metadata.fromCache)forget();return}
-    order=d.data();status();
-  },()=>{$("doneState").textContent="অবস্থা আনা যাচ্ছে না। ইন্টারনেট দেখে পেজটা আবার খুলুন।"});
+function control(name,price){
+  const box=el("span",null,"ctl");const fill=pop=>{
+    const q=cart.get(key(name,price)),p=el("button","+","add"+(q?" has":""));p.type="button";p.setAttribute("aria-label",name+" +");p.onclick=()=>step(name,price,1);
+    const kids=[];if(q){const m=el("button","−");m.type="button";m.setAttribute("aria-label",name+" −");m.onclick=()=>step(name,price,-1);kids.push(m,el("b",q.qty,pop?"pop":""))}
+    if(pop&&q)p.classList.add("pop");box.replaceChildren(...kids,p)};
+  fill(false);const k=key(name,price);if(!ctls.has(k))ctls.set(k,[]);ctls.get(k).push(fill);return box;
 }
-function forget(){try{localStorage.removeItem(store)}catch(e){}if(stop)stop();stop=order=null;busy=false;cart.clear();$("trx").value="";$("note").value="";$("done").hidden=true;$("f").hidden=!shop;if(shop)draw()}
-$("again").onclick=forget;
-function step(name,price,n){const k=name+"|"+price,l=cart.get(k)||{item:name,price,qty:0};l.qty+=n;if(l.qty>0)cart.set(k,l);else cart.delete(k);say("");draw()}
-function line(name,price){
-  const row=el("div",null,"row"),q=cart.get(name+"|"+price);row.append(el("span",name+" · "+price+" TK"));
-  if(q){const m=el("button","−");m.type="button";m.onclick=()=>step(name,price,-1);row.append(m,el("b",q.qty))}
-  const p=el("button","+");p.type="button";p.setAttribute("aria-label",name+" যোগ করুন");p.onclick=()=>step(name,price,1);row.append(p);return row;
+function row(o){
+  const r=el("div",null,"row"+(o.o?" out":"")),n=el("span",o.n,"nm");
+  if(o.s)n.append(el("span",T("special"),"badge"));if(o.w)n.append(el("span",T("new"),"badge new"));
+  r.append(n,el("span",null,"dots"),el("span",o.p,"pr"),o.o?el("span",T("out"),"badge off"):control(o.n,o.p));r.dataset.q=o.n.toLowerCase();return r;
 }
-function draw(){
-  $("shop").textContent=shop.name;document.title=shop.name;
-  $("info").textContent=[shop.address,shop.phone,"অর্ডার: "+clock(shop.open)+" – "+clock(shop.close)].filter(Boolean).join(" · ");
-  $("menu").replaceChildren(...shop.menu.flatMap(c=>[el("h2",c.n),...c.i.map(o=>line(o.n,o.p))]));
-  $("cart").replaceChildren(...(cart.size?[...cart.values()].map(l=>line(l.item,l.price)):[el("span","মেনু থেকে + চাপুন")]));
-  $("sum").textContent="খাবার "+sub()+" TK"+(fee()?" + ডেলিভারি "+fee():"")+" = মোট "+(sub()+fee())+" TK";
+function section(id,title,unit){const s=el("section",null,"sec");s.id=id;const h=el("div",null,"sh");h.append(el("h2",title),el("span",unit,"unit"));s.append(h);return s}
+function offerCard(o){
+  const a=el("article",null,"offer");a.append(el("h3",o.title));if(o.sub)a.append(el("p",o.sub,"sub"));
+  if(o.items&&o.items.length){const u=el("ul");o.items.forEach(x=>u.append(el("li",x)));a.append(u)}
+  const f=el("div",null,"ofoot"),w=el("div",null,"was");if(o.was>o.price){w.append(el("s","Tk "+o.was),el("b",T("save")(o.was-o.price)))}
+  f.append(w,el("div","Tk "+o.price,"now"),control(o.title,o.price));a.append(f);a.dataset.q=(o.title+" "+(o.items||[]).join(" ")).toLowerCase();return a;
+}
+function filter(){
+  const q=$("find").value.trim().toLowerCase();
+  document.querySelectorAll("#offers section,#menu section").forEach(s=>{let any=false;s.querySelectorAll("[data-q]").forEach(x=>{const hit=!q||x.dataset.q.includes(q);x.hidden=!hit;if(hit){any=true;if(q)x.classList.add("in")}});s.hidden=!any});
+}
+/* draws the whole menu; only runs when the shop's data changes */
+function build(){
+  lang=shop.lang==="en"?"en":"bn";document.documentElement.lang=lang;document.body.dataset.theme=shop.theme||"navy";
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=T(e.dataset.t));$("find").placeholder=T("find");$("find").setAttribute("aria-label",T("find"));
+  $("shop").textContent=shop.name;document.title=shop.name;$("tag").textContent=shop.tagline||"";
+  $("info").textContent=[shop.address,T("hours")+": "+clock(shop.open)+" – "+clock(shop.close)].filter(Boolean).join(" · ");
+  const ok=new Set(available().map(x=>key(x.n,x.p)));let gone=false;[...cart.keys()].forEach(k=>{if(!ok.has(k)){cart.delete(k);gone=true}});
+  ctls=new Map();let i=0;const offers=shop.offers||[];
+  if(offers.length){const s=section("s-offers",T("offers"),T("price"));offers.forEach(o=>s.append(reveal(offerCard(o),i++)));$("offers").replaceChildren(s)}else $("offers").replaceChildren();
+  $("menu").replaceChildren(...shop.menu.map((c,n)=>{const s=section("s-"+n,c.n,T("price"));c.i.forEach(o=>s.append(reveal(row(o),i++)));return s}));
+  const names=[...(offers.length?[["s-offers",T("offers")]]:[]),...shop.menu.map((c,n)=>["s-"+n,c.n])];
+  $("chips").replaceChildren(...names.map(([id,t],n)=>{const b=el("button",t,"chip"+(n?"":" on"));b.type="button";b.dataset.id=id;b.onclick=()=>{$(id).scrollIntoView({block:"start"});mark(id)};return b}));
+  const foot=[el("b",shop.name)];if(shop.foot)foot.push(el("span",shop.foot));
+  if(shop.phone){const d=digits(shop.phone),links=el("div",null,"links"),c=el("a","📞 "+T("call")+" "+shop.phone),w=el("a","WhatsApp");c.href="tel:"+shop.phone.replace(/[^\d+]/g,"");w.href="https://wa.me/88"+d.replace(/\D/g,"");w.target="_blank";w.rel="noopener";links.append(c,w);foot.push(links)}
+  if(shop.address)foot.push(el("span",shop.address));$("foot").replaceChildren(...foot);
+  const a=$("area").value;$("area").replaceChildren(...shop.areas.map(x=>el("option",x)));if(shop.areas.includes(a))$("area").value=a;
+  seen=true;filter();refresh();if(gone)say(T("removed"));
+}
+function mark(id){[...$("chips").children].forEach(b=>{const on=b.dataset.id===id;b.classList.toggle("on",on);if(on)$("chips").scrollLeft=b.offsetLeft-($("chips").clientWidth-b.offsetWidth)/2})}
+function refresh(changed){
+  if(changed)(ctls.get(changed)||[]).forEach(f=>f(true));else ctls.forEach(v=>v.forEach(f=>f(false)));
+  const lines=[...cart.values()];
+  $("cart").replaceChildren(...(lines.length?lines.map(l=>{const d=el("div",null,"row");d.append(el("span",l.item,"nm"),el("span",null,"dots"),el("span",l.qty*l.price,"pr"));
+    const m=el("button","−"),p=el("button","+");m.type=p.type="button";m.onclick=()=>step(l.item,l.price,-1);p.onclick=()=>step(l.item,l.price,1);const c=el("span",null,"ctl");c.append(m,el("b",l.qty),p);d.append(c);return d}):[el("span",T("empty"))]));
+  $("sum").textContent=T("food")+" "+sub()+" TK"+(fee()?" + "+T("fee")+" "+fee():"")+" = "+T("total")+" "+(sub()+fee())+" TK";
+  $("barSum").textContent=T("items")(lines.reduce((a,l)=>a+l.qty,0))+" · "+sub()+" TK";
   const del=type==="delivery";
   $("tDel").setAttribute("aria-pressed",del);$("tDine").setAttribute("aria-pressed",!del);
   $("areaRow").hidden=$("addrRow").hidden=!del;$("tableRow").hidden=del;$("payRow").hidden=del;
   const bk=del||$("pay").value==="bkash";$("bkBox").hidden=!bk;
-  $("bkText").textContent=shop.bkash?"bKash অ্যাপে Payment অপশনে "+shop.bkash+" নম্বরে "+(sub()+fee())+" TK দিন, তারপর TrxID লিখুন।":"এই দোকানে bKash এখনো চালু হয়নি।";
-  $("send").disabled=busy||!isOpen()||(bk&&!shop.bkash);
-  if(!isOpen())say("এখন অর্ডার নেওয়া বন্ধ। "+clock(shop.open)+" থেকে "+clock(shop.close)+" এর মধ্যে আসুন।");
+  $("bkText").textContent=shop.bkash?T("bk")(shop.bkash,sub()+fee()):T("noBk");
+  $("send").disabled=busy||!!shop.closed||!isOpen()||(bk&&!shop.bkash);
+  if(shop.closed)say(T("closedNow"));else if(!isOpen())say(T("closedHours")(clock(shop.open),clock(shop.close)));
+  let last=null;try{last=JSON.parse(localStorage.getItem("last_"+sid))}catch(e){}$("reorder").hidden=!last||!!cart.size;
+  bar();
 }
-$("tDel").onclick=()=>{type="delivery";say("");draw()};$("tDine").onclick=()=>{type="dine";say("");draw()};
-$("pay").onchange=draw;
+let atCheckout=false;
+function bar(){$("bar").hidden=!cart.size||atCheckout||$("f").hidden}
+if("IntersectionObserver" in window){
+  new IntersectionObserver(es=>{atCheckout=es[0].isIntersecting||es[0].boundingClientRect.top<0;if(shop)bar()}).observe($("checkout"));
+}
+addEventListener("scroll",()=>{let id="";document.querySelectorAll("#offers section,#menu section").forEach(s=>{if(!s.hidden&&s.getBoundingClientRect().top<180)id=s.id});if(id)mark(id)},{passive:true});
+$("go").onclick=()=>$("checkout").scrollIntoView({block:"start"});
+$("find").oninput=filter;
+$("reorder").onclick=()=>{
+  let last;try{last=JSON.parse(localStorage.getItem("last_"+sid))}catch(e){return}
+  const now=available();last.lines.forEach(l=>{const m=now.find(x=>x.n===l.item);if(m)cart.set(key(m.n,m.p),{item:m.n,price:m.p,qty:l.qty})});
+  type=last.type;["name","phone","address","table"].forEach(k=>{if(last[k])$(k).value=last[k]});if(shop.areas.includes(last.area))$("area").value=last.area;
+  say(cart.size<last.lines.length?T("removed"):"");refresh();if(cart.size)$("checkout").scrollIntoView({block:"start"});
+};
+const store="order_"+sid;
+function view(showDone){$("done").hidden=!showDone;$("f").hidden=showDone||!shop;$("nav").hidden=$("foot").hidden=showDone||!shop;bar()}
+function status(){
+  if(!order)return;const call=shop&&shop.phone?T("shopCall")+shop.phone:"",s=order.status;
+  if(shownState!==s){shownState=s;
+    $("anim").innerHTML=s==="accepted"?'<svg class="tick" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M23 42l12 12 23-26"/></svg>':s==="new"?'<div class="wait" aria-hidden="true"></div>':"";}
+  $("doneH").textContent=T(s==="accepted"?"sYes":s==="rejected"?"sNo":"sNew");
+  $("doneNo").textContent="#"+order.no;
+  $("doneState").textContent=s==="accepted"?T("eta")(order.eta,order.decidedAt?time(order.decidedAt+order.eta*60000):"")+(order.type==="delivery"?T("then"):""):s==="rejected"?T("why")+(lang==="en"&&REASONS[order.reason]||order.reason):T("wait");
+  $("doneText").textContent=T("total")+" "+order.total+" TK."+(s==="rejected"&&order.pay==="bkash"?T("refund"):"")+call+(s==="new"?T("keep"):"");
+}
+function track(id){
+  view(true);
+  stop=fs.doc("shops/"+sid+"/online/"+id).onSnapshot(d=>{
+    if(!d.exists){if(!d.metadata.fromCache)forget();return}
+    order=d.data();status();
+  },()=>{$("doneState").textContent=T("noState")});
+}
+function forget(){try{localStorage.removeItem(store)}catch(e){}if(stop)stop();stop=order=null;shownState="";busy=false;cart.clear();$("trx").value="";$("note").value="";view(false);if(shop){say("");refresh();scrollTo(0,0)}}
+$("again").onclick=forget;
+$("tDel").onclick=()=>{type="delivery";say("");refresh()};$("tDine").onclick=()=>{type="dine";say("");refresh()};
+$("pay").onchange=()=>refresh();
 $("f").onsubmit=async e=>{
-  e.preventDefault();if(busy)return;
+  e.preventDefault();if(busy||!shop||shop.closed||!isOpen())return;
   const del=type==="delivery",pay=del?"bkash":$("pay").value,phone=digits($("phone").value),trx=pay==="bkash"?$("trx").value.trim().toUpperCase():"";
-  const o={status:"new",type,name:$("name").value.trim(),phone,area:del?$("area").value:"",address:del?$("address").value.trim():"",table:del?"":$("table").value.trim(),note:$("note").value.trim(),lines:[...cart.values()],sub:sub(),fee:fee(),total:sub()+fee(),pay,trx};
-  const bad=!cart.size?"আগে খাবার বাছুন।":!o.name?"নাম লিখুন।":!/^01\d{9}$/.test(phone)?"১১ সংখ্যার মোবাইল নম্বর লিখুন।":del&&o.sub<shop.min?"ডেলিভারিতে কমপক্ষে "+shop.min+" TK-র খাবার নিতে হবে।":del&&!o.area?"এলাকা বাছুন।":del&&!o.address?"ঠিকানা লিখুন।":!del&&!o.table?"টেবিল নম্বর লিখুন।":pay==="bkash"&&!/^[A-Z0-9]{8,30}$/.test(trx)?"bKash-এর TrxID ঠিকমতো লিখুন।":"";
+  const o={status:"new",type,name:$("name").value.trim(),phone,area:del?$("area").value:"",address:del?$("address").value.trim():"",table:del?"":$("table").value.trim(),note:$("note").value.trim(),lines:[...cart.values()].map(l=>({item:l.item,price:l.price,qty:l.qty})),sub:sub(),fee:fee(),total:sub()+fee(),pay,trx};
+  const bad=!cart.size?T("eCart"):!o.name?T("eName"):!/^01\d{9}$/.test(phone)?T("ePhone"):del&&o.sub<shop.min?T("eMin")(shop.min):del&&!o.area?T("eArea"):del&&!o.address?T("eAddr"):!del&&!o.table?T("eTable"):pay==="bkash"&&!/^[A-Z0-9]{8,30}$/.test(trx)?T("eTrx"):"";
   if(bad){say(bad);return}
-  busy=true;draw();say("পাঠানো হচ্ছে…");
+  busy=true;refresh();say(T("sending"));
   try{
     const day=dhaka().toISOString().slice(0,10),counter=fs.doc("public/"+sid+"/days/"+day),ref=fs.collection("shops/"+sid+"/online").doc();
     const no=await fs.runTransaction(async tx=>{const c=await tx.get(counter),n=c.exists?c.data().n+1:1;tx.set(counter,{n});tx.set(ref,{...o,no:n,day,ts:firebase.firestore.FieldValue.serverTimestamp()});return n});
-    say("");order={...o,no};status();track(ref.id);
-    try{localStorage.setItem(store,JSON.stringify({id:ref.id,day}))}catch(e){}
-  }catch(x){busy=false;draw();say("অর্ডার পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা দোকানে ফোন করুন।"+(x&&x.code?" ("+x.code+")":""))}
+    say("");order={...o,no};status();track(ref.id);scrollTo(0,0);
+    try{localStorage.setItem(store,JSON.stringify({id:ref.id,day}));localStorage.setItem("last_"+sid,JSON.stringify({lines:o.lines,type,name:o.name,phone,area:o.area,address:o.address,table:o.table}))}catch(e){}
+  }catch(x){busy=false;refresh();say(T("eSend")+(x&&x.code?" ("+x.code+")":""))}
 };
 if(sid){let s=null;try{s=JSON.parse(localStorage.getItem(store))}catch(e){}if(s&&s.day===dhaka().toISOString().slice(0,10))track(s.id)}
-if(!sid)say("লিংকটা ঠিক নেই। দোকান থেকে সঠিক লিংক নিন।");
+if(!sid)say(L.bn.badLink);
 else fs.doc("public/"+sid).onSnapshot(d=>{
-  if(!d.exists){if(!d.metadata.fromCache)say("এই দোকানে অনলাইন অর্ডার এখনো চালু হয়নি।");return}
-  shop=d.data();say("");$("f").hidden=!$("done").hidden;status();
-  const a=$("area").value;$("area").replaceChildren(...shop.areas.map(x=>el("option",x)));if(shop.areas.includes(a))$("area").value=a;
-  draw();
-},()=>say("মেনু আনা যায়নি। পরে আবার চেষ্টা করুন।"));
+  if(!d.exists){if(!d.metadata.fromCache)say(L.bn.notReady);return}
+  shop=d.data();say("");view(!$("done").hidden);build();status();
+},()=>say(T("noMenu")));
 </script></body></html>
