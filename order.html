@@ -58,6 +58,21 @@ label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:3p
 #send{font-size:1.15rem;padding:14px}
 .big{font:700 56px var(--disp);text-align:center;color:var(--gold)}
 #done{text-align:center;animation:up .5s ease both}
+#change{display:flex;flex-direction:column;gap:10px;border:2px solid var(--gold);border-radius:16px;padding:12px;margin:10px 0}#change[hidden]{display:none}
+.ver{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left}.ver small{color:var(--mute);display:block}
+.cook{position:relative;width:190px;height:190px;margin:0 auto}
+.cook svg{width:100%;height:100%;transform:rotate(-90deg)}
+.cook circle{fill:none;stroke-width:9;stroke-linecap:round}
+.cook .bg{stroke:var(--line)}.cook .fg{stroke:var(--gold);transition:stroke-dashoffset 1s linear}
+.cook .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pan{font-size:52px;line-height:1;animation:toss 1.1s ease-in-out infinite;transform-origin:30% 80%}
+.clock{font:700 34px/1.2 Oswald,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold)}
+.cook small{color:var(--mute)}
+.steam{display:flex;gap:10px;height:16px}.steam i{width:5px;height:14px;border-radius:5px;background:var(--mute);opacity:0;animation:steam 1.5s ease-out infinite}
+.steam i:nth-child(2){animation-delay:.4s}.steam i:nth-child(3){animation-delay:.8s}
+@keyframes toss{0%,100%{transform:rotate(0)}30%{transform:rotate(-14deg) translateY(-4px)}60%{transform:rotate(8deg)}}
+@keyframes steam{0%{opacity:0;transform:translateY(8px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-10px)}}
+.cookT{display:block;margin:6px 0;font-size:1.25em}
 .tick{width:88px;height:88px;margin:0 auto;color:var(--ok)}
 .tick circle,.tick path{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:230;stroke-dashoffset:230;animation:draw .9s ease forwards}
 .tick path{animation-delay:.6s}@keyframes draw{to{stroke-dashoffset:0}}
@@ -91,7 +106,7 @@ label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:3p
   </header>
   <p id="msg" role="status">…</p>
   <div id="done" class="card" hidden role="status">
-    <div id="anim"></div><h2 id="doneH"></h2><div data-t="yourNo"></div><div class="big" id="doneNo"></div><b id="doneState"></b><div id="doneText"></div><button type="button" id="again" data-t="again"></button>
+    <div id="anim"></div><div id="change" hidden></div><h2 id="doneH"></h2><div data-t="yourNo"></div><div class="big" id="doneNo"></div><b id="doneState"></b><div id="doneText"></div><button type="button" id="again" data-t="again"></button>
   </div>
 </div>
 <div class="nav" id="nav" hidden><input id="find" type="search" autocomplete="off"><div class="chips" id="chips"></div></div>
@@ -130,12 +145,12 @@ const $=id=>document.getElementById(id);
 firebase.initializeApp({apiKey:"AIzaSyBaOtAG4U9K64VtcCXlzH9Bf2IVIm8OpLc",authDomain:"dhokan-sales.firebaseapp.com",projectId:"dhokan-sales",appId:"1:681221727457:web:a1147148bd0d4d54fd83a0"},"customer");
 const fs=firebase.app("customer").firestore();
 const sid=new URLSearchParams(location.search).get("s");
-const L={bn:{xMail:"ইমেইল ঠিক নেই। না দিলে খালি রাখুন।",pinNew:"নিজের পছন্দের PIN (৬ সংখ্যা)",mailOpt:"ইমেইল (না দিলেও চলবে)",sent:"Gmail-এ লিংক পাঠানো হয়েছে। Spam-ও দেখুন।",mailFirst:"আগে উপরে আপনার Gmail লিখুন।",forgot:"Password ভুলে গেছি (Gmail)",phoneOr:"মোবাইল নম্বর বা Gmail",yourNo:"আপনার অর্ডার নম্বর",again:"আরেকটা অর্ডার দিন",reorder:"↻ আগের অর্ডার আবার দিন",yourOrder:"আপনার অর্ডার",delivery:"ডেলিভারি",dine:"দোকানে বসে",name:"আপনার নাম",phone:"মোবাইল নম্বর",area:"এলাকা",address:"পুরো ঠিকানা (বাসা, রোড)",table:"টেবিল নম্বর",note:"বিশেষ অনুরোধ (না দিলেও চলবে)",payment:"পেমেন্ট",how:"কিভাবে দেবেন",counter:"কাউন্টারে",send:"অর্ডার পাঠান",order:"অর্ডার করুন →",find:"খাবার খুঁজুন",login:"লগইন",profile:"আমার অ্যাকাউন্ট",google:"Google দিয়ে লগইন",orPhone:"অথবা মোবাইল নম্বর / Gmail দিয়ে",pin:"PIN (৬ সংখ্যা)",newName:"আপনার নাম",signIn:"লগইন",signUp:"অ্যাকাউন্ট খুলুন",perks:"লগইন করলে আগের অর্ডার দেখতে পারবেন আর ঠিকানা বারবার লিখতে হবে না। লগইন ছাড়াও অর্ডার করা যায়।",keep_:"সেভ",saved:"সেভ হয়েছে",photo:"ছবি বদলান",history:"আমার অর্ডার",noHistory:"এখনো কোনো অর্ডার নেই। লগইন করার পর দেওয়া অর্ডার এখানে থাকবে।",redo:"আবার অর্ডার দিন",bye:"লগআউট",loading:"লোড হচ্ছে…",stNew:"⏳ অপেক্ষায়",stYes:"✅ গ্রহণ হয়েছে",stNo:"✖ বাতিল",
+const L={bn:{chg:"✏️ দোকান অর্ডার বদলাতে চায়",oldT:"আপনার অর্ডার",newT:"নতুন অর্ডার",agree:"রাজি আছি",refuse:"না, আগেরটাই থাক",payMore:n=>"আরও "+n+" TK bKash করে TrxID দিন",getBack:n=>"দোকান আপনাকে "+n+" TK ফেরত দেবে",trx2L:"নতুন TrxID",waitShop:"ধন্যবাদ। দোকান এখন নিশ্চিত করবে।",cooking:"রান্না হচ্ছে…",almost:"প্রায় হয়ে গেছে…",readyT:"খাবার তৈরি!",readyDel:"খাবার তৈরি, ডেলিভারিতে বের হচ্ছে 🛵",minLeft:"বাকি সময়",more:n=>"আরও "+n+" মিনিট সময় লাগছে",xMail:"ইমেইল ঠিক নেই। না দিলে খালি রাখুন।",pinNew:"নিজের পছন্দের PIN (৬ সংখ্যা)",mailOpt:"ইমেইল (না দিলেও চলবে)",sent:"Gmail-এ লিংক পাঠানো হয়েছে। Spam-ও দেখুন।",mailFirst:"আগে উপরে আপনার Gmail লিখুন।",forgot:"Password ভুলে গেছি (Gmail)",phoneOr:"মোবাইল নম্বর বা Gmail",yourNo:"আপনার অর্ডার নম্বর",again:"আরেকটা অর্ডার দিন",reorder:"↻ আগের অর্ডার আবার দিন",yourOrder:"আপনার অর্ডার",delivery:"ডেলিভারি",dine:"দোকানে বসে",name:"আপনার নাম",phone:"মোবাইল নম্বর",area:"এলাকা",address:"পুরো ঠিকানা (বাসা, রোড)",table:"টেবিল নম্বর",note:"বিশেষ অনুরোধ (না দিলেও চলবে)",payment:"পেমেন্ট",how:"কিভাবে দেবেন",counter:"কাউন্টারে",send:"অর্ডার পাঠান",order:"অর্ডার করুন →",find:"খাবার খুঁজুন",login:"লগইন",profile:"আমার অ্যাকাউন্ট",google:"Google দিয়ে লগইন",orPhone:"অথবা মোবাইল নম্বর / Gmail দিয়ে",pin:"PIN (৬ সংখ্যা)",newName:"আপনার নাম",signIn:"লগইন",signUp:"অ্যাকাউন্ট খুলুন",perks:"লগইন করলে আগের অর্ডার দেখতে পারবেন আর ঠিকানা বারবার লিখতে হবে না। লগইন ছাড়াও অর্ডার করা যায়।",keep_:"সেভ",saved:"সেভ হয়েছে",photo:"ছবি বদলান",history:"আমার অর্ডার",noHistory:"এখনো কোনো অর্ডার নেই। লগইন করার পর দেওয়া অর্ডার এখানে থাকবে।",redo:"আবার অর্ডার দিন",bye:"লগআউট",loading:"লোড হচ্ছে…",stNew:"⏳ অপেক্ষায়",stYes:"✅ গ্রহণ হয়েছে",stNo:"✖ বাতিল",
   xCred:"নম্বর বা PIN ভুল। নতুন হলে অ্যাকাউন্ট খুলুন।",xUsed:"অ্যাকাউন্ট আগে থেকেই আছে। লগইন চাপুন।",xPin:"১১ সংখ্যার মোবাইল নম্বর আর ৬ সংখ্যার PIN দিন।",xOff:"এই লগইন এখনো চালু হয়নি।",xApp:"এই ব্রাউজারে Google লগইন হচ্ছে না। লিংকটা Chrome-এ খুলুন।",xMany:"অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার করুন।",xNet:"করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।",result:n=>n+"টা পাওয়া গেছে",nothing:"এই নামে কিছু নেই। অন্য অক্ষর লিখে দেখুন।",offers:"অফার",price:"দাম টাকায়",save:v=>v+" TK বাঁচবে",special:"স্পেশাল",new:"নতুন",out:"আজ নেই",empty:"মেনু থেকে + চাপুন",food:"খাবার",fee:"ডেলিভারি",total:"মোট",items:n=>n+"টি",hours:"অর্ডার",
   closedNow:"দোকান এখন বন্ধ। মেনু দেখতে পারেন।",closedHours:(a,b)=>"এখন অর্ডার নেওয়া বন্ধ। "+a+" থেকে "+b+" এর মধ্যে আসুন।",bk:(n,t)=>"bKash অ্যাপে Payment অপশনে "+n+" নম্বরে "+t+" TK দিন, তারপর TrxID লিখুন।",noBk:"এই দোকানে bKash এখনো চালু হয়নি।",removed:"কিছু আইটেম এখন আর নেই বা দাম বদলেছে, তাই বাদ দেওয়া হলো।",
   eCart:"আগে খাবার বাছুন।",eName:"নাম লিখুন।",ePhone:"১১ সংখ্যার মোবাইল নম্বর লিখুন।",eMin:m=>"ডেলিভারিতে কমপক্ষে "+m+" TK-র খাবার নিতে হবে।",eArea:"এলাকা বাছুন।",eAddr:"ঠিকানা লিখুন।",eTable:"টেবিল নম্বর লিখুন।",eTrx:"bKash-এর TrxID ঠিকমতো লিখুন।",sending:"পাঠানো হচ্ছে…",eSend:"অর্ডার পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা দোকানে ফোন করুন।",
   sNew:"⏳ অর্ডার পাঠানো হয়েছে",sYes:"✅ অর্ডার গ্রহণ হয়েছে",sNo:"✖ অর্ডার বাতিল হয়েছে",wait:"অপেক্ষা করুন…",eta:(m,t)=>"প্রস্তুত হতে আনুমানিক "+m+" মিনিট"+(t?" ("+t+" নাগাদ)":""),then:", তারপর ডেলিভারি",why:"কারণ: ",refund:" টাকা পাঠিয়ে থাকলে ফেরতের জন্য দোকানে যোগাযোগ করুন।",shopCall:" দোকান: ",keep:" এই পেজ খোলা রাখুন, অথবা এই ফোনেই লিংকটা আবার খুলুন।",noState:"অবস্থা আনা যাচ্ছে না। ইন্টারনেট দেখে পেজটা আবার খুলুন।",call:"কল করুন",badLink:"লিংকটা ঠিক নেই। দোকান থেকে সঠিক লিংক নিন।",notReady:"এই দোকানে অনলাইন অর্ডার এখনো চালু হয়নি।",noMenu:"মেনু আনা যায়নি। পরে আবার চেষ্টা করুন।"},
- en:{xMail:"Email looks wrong. Leave it empty if you like.",pinNew:"Choose your PIN (6 digits)",mailOpt:"Email (optional)",sent:"Link sent to your Gmail. Check Spam too.",mailFirst:"Type your Gmail above first.",forgot:"Forgot password (Gmail)",phoneOr:"Mobile number or Gmail",yourNo:"Your order number",again:"Place another order",reorder:"↻ Order the same as last time",yourOrder:"Your order",delivery:"Delivery",dine:"Dine in",name:"Your name",phone:"Mobile number",area:"Area",address:"Full address (house, road)",table:"Table number",note:"Special request (optional)",payment:"Payment",how:"How will you pay",counter:"At the counter",send:"Send order",order:"Order now →",find:"Search food",login:"Log in",profile:"My account",google:"Continue with Google",orPhone:"or use mobile number / Gmail",pin:"PIN (6 digits)",newName:"Your name",signIn:"Log in",signUp:"Create account",perks:"Log in to see past orders and save your address. You can also order without logging in.",keep_:"Save",saved:"Saved",photo:"Change photo",history:"My orders",noHistory:"No orders yet. Orders placed while logged in appear here.",redo:"Order again",bye:"Log out",loading:"Loading…",stNew:"⏳ Waiting",stYes:"✅ Accepted",stNo:"✖ Cancelled",
+ en:{chg:"✏️ The shop wants to change your order",oldT:"Your order",newT:"New order",agree:"I agree",refuse:"No, keep mine",payMore:n=>"bKash "+n+" TK more and enter the TrxID",getBack:n=>"The shop will return "+n+" TK to you",trx2L:"New TrxID",waitShop:"Thank you. The shop will now confirm.",cooking:"Cooking now…",almost:"Almost ready…",readyT:"Your food is ready!",readyDel:"Food is ready and heading out 🛵",minLeft:"time left",more:n=>"Needs "+n+" more minutes",xMail:"Email looks wrong. Leave it empty if you like.",pinNew:"Choose your PIN (6 digits)",mailOpt:"Email (optional)",sent:"Link sent to your Gmail. Check Spam too.",mailFirst:"Type your Gmail above first.",forgot:"Forgot password (Gmail)",phoneOr:"Mobile number or Gmail",yourNo:"Your order number",again:"Place another order",reorder:"↻ Order the same as last time",yourOrder:"Your order",delivery:"Delivery",dine:"Dine in",name:"Your name",phone:"Mobile number",area:"Area",address:"Full address (house, road)",table:"Table number",note:"Special request (optional)",payment:"Payment",how:"How will you pay",counter:"At the counter",send:"Send order",order:"Order now →",find:"Search food",login:"Log in",profile:"My account",google:"Continue with Google",orPhone:"or use mobile number / Gmail",pin:"PIN (6 digits)",newName:"Your name",signIn:"Log in",signUp:"Create account",perks:"Log in to see past orders and save your address. You can also order without logging in.",keep_:"Save",saved:"Saved",photo:"Change photo",history:"My orders",noHistory:"No orders yet. Orders placed while logged in appear here.",redo:"Order again",bye:"Log out",loading:"Loading…",stNew:"⏳ Waiting",stYes:"✅ Accepted",stNo:"✖ Cancelled",
   xCred:"Wrong number or PIN. New here? Create an account.",xUsed:"This account already exists. Press Log in.",xPin:"Enter an 11 digit mobile number and a 6 digit PIN.",xOff:"This login is not turned on yet.",xApp:"Google login does not work in this browser. Open the link in Chrome.",xMany:"Too many tries. Please wait a while.",xNet:"It did not work. Check your internet and try again.",result:n=>n+" found",nothing:"Nothing by that name. Try other letters.",offers:"Offers",price:"price in Tk",save:v=>"Save Tk "+v,special:"Special",new:"New",out:"Not today",empty:"Tap + on the menu",food:"Food",fee:"Delivery",total:"Total",items:n=>n+(n===1?" item":" items"),hours:"Orders",
   closedNow:"The shop is closed right now. You can still see the menu.",closedHours:(a,b)=>"Ordering is closed now. Please order between "+a+" and "+b+".",bk:(n,t)=>"In the bKash app choose Payment, send Tk "+t+" to "+n+", then type the TrxID.",noBk:"bKash is not set up for this shop yet.",removed:"Some items are no longer available or changed price, so they were removed.",
   eCart:"Choose some food first.",eName:"Please enter your name.",ePhone:"Enter an 11 digit mobile number.",eMin:m=>"Delivery needs at least Tk "+m+" of food.",eArea:"Choose your area.",eAddr:"Enter your address.",eTable:"Enter your table number.",eTrx:"Check the bKash TrxID.",sending:"Sending…",eSend:"The order could not be sent. Check your internet and try again, or call the shop.",
@@ -247,23 +262,57 @@ function useOrder(last){
 $("reorder").onclick=()=>{try{useOrder(JSON.parse(localStorage.getItem("last_"+sid)))}catch(e){}};
 const store="order_"+sid;
 function view(showDone){$("done").hidden=!showDone;$("f").hidden=showDone||!shop;$("nav").hidden=$("foot").hidden=showDone||!shop;bar()}
+let timer=null;
+const RING=2*Math.PI*84;
+function cooking(){
+  const total=order.eta*60,left=Math.max(0,Math.round((order.decidedAt+total*1000-Date.now())/1000));
+  if(!$("clock"))return;
+  $("clock").textContent=String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");
+  $("ring").style.strokeDashoffset=RING*(total?Math.min(1,left/total):0);
+  $("cookT").textContent=T(left?"cooking":"almost");
+  $("left").textContent=T("minLeft");
+  $("more").textContent=order.added?T("more")(order.added):"";
+}
+let orderId="",changeKey="";
+const lineBox=(title,lines,total)=>{const d=el("div");d.className="ver";d.append(el("small",title),...lines.map(l=>el("div",l.qty+" × "+l.item)),el("b",total+" TK"));return d};
+function change(){
+  const box=$("change"),on=!!(order&&(order.status==="new"||order.status==="accepted")&&order.edit&&order.editState==="sent");
+  box.hidden=!on;if(!on){changeKey="";box.replaceChildren();return}
+  const key=order.editV+lang;if(key===changeKey)return;changeKey=key;
+  const e=order.edit,more=Math.round((e.total-order.total)*100)/100,need=order.pay==="bkash"&&more>0;
+  const warn=el("b"),input=el("input");input.maxLength=30;input.setAttribute("aria-label",T("trx2L"));input.placeholder=T("trx2L");
+  const answer=async yes=>{const trx2=need&&yes?input.value.trim().toUpperCase():"";
+    if(need&&yes&&(!/^[A-Z0-9]{8,30}$/.test(trx2)||trx2===order.trx)){warn.textContent=T("eTrx");return}
+    warn.textContent="";try{await fs.doc("shops/"+sid+"/online/"+orderId).update({editState:yes?"ok":"no",editSeen:order.editV,trx2})}catch(x){warn.textContent=T("eSend")+(x&&x.code?" ("+x.code+")":"")}};
+  const ok=el("button",T("agree")),no=el("button",T("refuse"));ok.type=no.type="button";ok.className="primary";ok.onclick=()=>answer(true);no.onclick=()=>answer(false);
+  box.replaceChildren(el("h2",T("chg")),...(e.msg?[el("div",e.msg)]:[]),lineBox(T("oldT"),order.lines,order.total),lineBox(T("newT"),e.lines,e.total),
+    ...(need?[el("b",T("payMore")(more)+(shop&&shop.bkash?" · "+shop.bkash:"")),input]:order.pay==="bkash"&&more<0?[el("b",T("getBack")(-more))]:[]),warn,ok,no);
+  if(navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(x){}
+}
 function status(){
   if(!order)return;const call=shop&&shop.phone?T("shopCall")+shop.phone:"",s=order.status;
-  if(shownState!==s){shownState=s;
-    $("anim").innerHTML=s==="accepted"?'<svg class="tick" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M23 42l12 12 23-26"/></svg>':s==="new"?'<div class="wait" aria-hidden="true"></div>':"";}
+  const look=s==="accepted"?(order.ready?"ready":order.eta&&order.decidedAt?"cook":"accepted"):s;
+  if(shownState!==look){shownState=look;clearInterval(timer);
+    $("anim").innerHTML=look==="cook"?'<div class="cook"><svg viewBox="0 0 190 190" aria-hidden="true"><circle class="bg" cx="95" cy="95" r="84"/><circle class="fg" id="ring" cx="95" cy="95" r="84" stroke-dasharray="527.79" stroke-dashoffset="527.79"/></svg><div class="in"><div class="steam" aria-hidden="true"><i></i><i></i><i></i></div><div class="pan" aria-hidden="true">🍳</div><div class="clock" id="clock" role="timer"></div><small id="left"></small></div></div><b class="cookT" id="cookT"></b><b id="more"></b>':look==="ready"?'<div class="pan" aria-hidden="true">🍽️</div>':s==="accepted"?'<svg class="tick" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M23 42l12 12 23-26"/></svg>':s==="new"?'<div class="wait" aria-hidden="true"></div>':"";
+    if(look==="cook")timer=setInterval(cooking,1000)}
+  if(look==="cook")cooking();
+  change();
   $("doneH").textContent=T(s==="accepted"?"sYes":s==="rejected"?"sNo":"sNew");
   $("doneNo").textContent="#"+order.no;
   $("doneState").textContent=s==="accepted"?T("eta")(order.eta,order.decidedAt?time(order.decidedAt+order.eta*60000):"")+(order.type==="delivery"?T("then"):""):s==="rejected"?T("why")+(lang==="en"&&REASONS[order.reason]||order.reason):T("wait");
+  if(s==="new"&&order.editState==="ok")$("doneState").textContent=T("waitShop");
+  if(look==="ready")$("doneState").textContent=T(order.type==="delivery"?"readyDel":"readyT");
   $("doneText").textContent=T("total")+" "+order.total+" TK."+(s==="rejected"&&order.pay==="bkash"?T("refund"):"")+call+(s==="new"?T("keep"):"");
+  if(s==="new"&&order.editState==="ok")$("doneText").textContent=T("total")+" "+order.edit.total+" TK."+call;
 }
 function track(id){
-  view(true);
+  view(true);orderId=id;
   stop=fs.doc("shops/"+sid+"/online/"+id).onSnapshot(d=>{
     if(!d.exists){if(!d.metadata.fromCache)forget();return}
     order=d.data();status();
   },()=>{$("doneState").textContent=T("noState")});
 }
-function forget(){try{localStorage.removeItem(store)}catch(e){}if(stop)stop();stop=order=null;shownState="";busy=false;cart.clear();$("trx").value="";$("note").value="";view(false);if(shop){say("");refresh();scrollTo(0,0)}}
+function forget(){try{localStorage.removeItem(store)}catch(e){}if(stop)stop();clearInterval(timer);stop=order=null;shownState="";busy=false;changeKey="";$("change").hidden=true;cart.clear();$("trx").value="";$("note").value="";view(false);if(shop){say("");refresh();scrollTo(0,0)}}
 $("again").onclick=forget;
 $("tDel").onclick=()=>{type="delivery";say("");refresh()};$("tDine").onclick=()=>{type="dine";say("");refresh()};
 $("pay").onchange=()=>refresh();
@@ -347,7 +396,8 @@ async function history_(list){
     const q=await fs.collection(mine()+"/orders").where("shop","==",sid).get();
     const all=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ts-a.ts).slice(0,10);
     if(!all.length){list.replaceChildren(el("p",T("noHistory"),"sub"));return}
-    const status=await Promise.all(all.map(o=>fs.doc("shops/"+sid+"/online/"+o.id).get().then(d=>d.exists?d.data().status:"").catch(()=>"")));
+    const status=await Promise.all(all.map(o=>fs.doc("shops/"+sid+"/online/"+o.id).get().then(d=>{if(!d.exists)return "";const x=d.data();
+      if(x.status==="accepted"){o.lines=x.lines;o.total=x.total}return x.status}).catch(()=>"")));
     list.replaceChildren(...all.map((o,i)=>{const c=el("div",null,"past"),top=el("div",null,"cl");
       top.append(el("b",o.day+" · #"+o.no),el("span",status[i]?T(status[i]==="accepted"?"stYes":status[i]==="rejected"?"stNo":"stNew"):""));
       c.append(top,el("div",o.lines.map(l=>l.qty+" × "+l.item).join(", ")),el("b","Tk "+o.total),button(T("redo"),"",()=>{closeWho();if($("done").hidden===false)forget();useOrder(o)}));return c}));

@@ -26,6 +26,16 @@ service cloud.firestore {
         && (d.pay != 'bkash' || d.trx.size() >= 8)
         && d.no == getAfter(/databases/$(database)/documents/public/$(sid)/days/$(d.day)).data.n;
     }
+    // the customer may only answer an edit the shop sent, nothing else
+    function answersEdit() {
+      let o = resource.data;
+      let n = request.resource.data;
+      return o.status in ['new', 'accepted'] && o.get('editState', '') == 'sent'
+        && n.diff(o).affectedKeys().hasOnly(['editState', 'editSeen', 'trx2'])
+        && n.editState in ['ok', 'no'] && n.editSeen == o.editV
+        && n.trx2 is string && n.trx2.size() <= 30
+        && (n.editState == 'no' || o.pay != 'bkash' || o.edit.total <= o.total || n.trx2.size() >= 8);
+    }
     match /public/{sid} {
       allow read: if true;
       allow write: if owner(sid);
@@ -40,7 +50,8 @@ service cloud.firestore {
       allow write: if owner(sid);
       match /online/{oid} {
         allow get: if true;
-        allow list, update, delete: if owner(sid) || staff(sid);
+        allow list, delete: if owner(sid) || staff(sid);
+        allow update: if owner(sid) || staff(sid) || answersEdit();
         allow create: if validOrder(sid);
       }
       match /members/{email} {

@@ -3041,7 +3041,7 @@ $("theme").onclick=()=>{const t=isDark()?"light":"dark";root.dataset.theme=t;try
 $("bn").onclick=()=>setLang("bn");$("en").onclick=()=>setLang("en");
 setLang(lang);
 /* app language: fixed Bangla text and its English; names the owner typed are never translated */
-var EN={"Email বা password ভুল।": "Wrong email or password.", "এই email-এ অ্যাকাউন্ট আছে, লগইন করুন।": "This email already has an account. Please log in.", "Password কমপক্ষে ৬ অক্ষরের দিন।": "Use at least 6 characters for the password.", "Email ঠিকমতো লিখুন।": "Enter a valid email.", "ইন্টারনেট নেই।": "No internet.", "অনুমতি নেই। Firestore Rules বসানো হয়েছে কিনা দেখুন।": "Permission denied. Check that the Firestore Rules are published.", "সমস্যা হয়েছে: ": "Something went wrong: ", "লগইন": "Log in", "নতুন অ্যাকাউন্ট": "New account", "অ্যাকাউন্ট খুলুন": "Create account", "Password বদলান": "Reset password", "email-এ লিংক পাঠান": "Email me a link", "অপেক্ষা করুন…": "Please wait…", "এই email-এ অ্যাকাউন্ট থাকলে লিংক পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।": "If this email has an account, a link was sent. Check Spam too.", "Email পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।": "Email sent. Check Spam too.", "দোকানের নাম লিখুন।": "Enter the shop name.", "কিছু হিসাব এখনো ইন্টারনেটে জমা হয়নি। লগআউট করলে সেগুলো হারাবে। তবুও লগআউট করবেন?": "Some records are not uploaded yet and will be lost if you log out. Log out anyway?", "লোড হচ্ছে…": "Loading…", "বাদ দিন": "Remove", " কে বাদ দেবেন?": " — remove this person?", "ডেলিভারি ম্যানের ১১ সংখ্যার নম্বর লিখুন, অথবা খালি রাখুন।": "Enter the delivery man's 11 digit number, or leave it empty.", "চার্জ, সর্বনিম্ন দাম আর সময় ঠিকমতো লিখুন।": "Check the charge, minimum amount and hours.", "সেভ হয়েছে": "Saved", "অফার যোগ করুন": "Add offer", " (বন্ধ)": " (off)", "বন্ধ করুন": "Turn off", "চালু করুন": "Turn on", "বদল": "Edit", "অফার সেভ করুন": "Save offer", "মুছুন": "Delete", " মুছবেন?": " — delete?", "অফারের নাম আর দাম লিখুন।": "Enter the offer name and price.", "এই নামে আরেকটা অফার আছে।": "Another offer has this name.", "সর্বোচ্চ ১০টা অফার রাখা যায়।": "You can keep up to 10 offers.", "আজ নেই": "Not today", "স্পেশাল": "Special", "নতুন": "New", "লিংক কপি হয়েছে": "Link copied", "⚠️ এই TrxID আগে অর্ডার #": "⚠️ This TrxID was used before on order #", ")-এ ব্যবহার হয়েছে": ")", "⚠️ দাম মেনুর সাথে মিলছে না: ": "⚠️ Price does not match the menu: ", "মোট অঙ্ক": "total amount", "অর্ডারটা আগেই অন্য কেউ দেখেছে।": "Someone else already handled this order.", "করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।": "It did not work. Check your internet and try again.", "মেনু এখনো লোড হয়নি। একটু পরে আবার চাপুন।": "The menu is still loading. Try again shortly.", "এই অর্ডারের দাম মেনুর সাথে মেলে না, তাই Accept করা যাবে না। Reject করে কাস্টমারকে ফোন করুন।": "The price does not match the menu, so it cannot be accepted. Reject it and call the customer.", "bKash অ্যাপে ": "In the bKash app, did you match Tk ", " TK আর TrxID ": " and TrxID ", " মিলিয়েছেন?": "?", "ডেলিভারি চার্জ": "Delivery charge", "অর্ডার #": "Order #", " বাতিল করবেন? কারণ: ": " — reject it? Reason: ", "\nটাকা পেয়ে থাকলে কাস্টমারকে ফেরত দিতে হবে।": "\nIf you received money, refund the customer.", "ডেলিভারি: ": "Delivery: ", "দোকানে, টেবিল ": "Dine in, table ", "মোট ": "Total ", " (চার্জ ": " (charge ", "কাউন্টারে দেবে": "Pays at counter", "অনুরোধ: ": "Request: ", "ডেলিভারি অর্ডার #": "Delivery order #", "নাম: ": "Name: ", "ফোন: ": "Phone: ", "ঠিকানা: ": "Address: ", " TK bKash-এ দেওয়া, টাকা নিতে হবে না।": " TK paid by bKash. Do not collect money.", "টাকা নিতে হবে: ": "Collect: ", "অনলাইন অর্ডার": "Online orders", " · নতুন ": " · new ", "টা": " ", "🔇 শব্দ বন্ধ": "🔇 Sound off", "🔔 শব্দ চালু": "🔔 Sound on", " তারিখের অর্ডার": " order date", "Accept, কত মিনিটে:": "Accept, ready in:", " মি": " min", "বাতিলের কারণ": "Reject reason", "দাম মেলেনি, তাই Accept বন্ধ। Reject করুন।": "Price mismatch: Accept is blocked. Reject it.", "✅ গ্রহণ (": "✅ Accepted (", " মি)": " min)", "✖ বাতিল: ": "✖ Rejected: ", "ডেলিভারি ম্যানকে WhatsApp": "WhatsApp the delivery man", "যোগ করা গেল না। এই email হয়তো অন্য দোকানে যুক্ত আছে।": "Could not add. This email may belong to another shop.", "এটা ঠিক ব্যাকআপ ফাইল না।": "This is not a valid backup file.", "ফাইলটা নষ্ট বা অন্য ধরনের। কিছু বদলানো হয়নি।": "The file is damaged or of another kind. Nothing was changed.", "ফাইলে কিছু পাওয়া যায়নি।": "Nothing found in the file.", " টা রেকর্ড আনবেন? একই রেকর্ড থাকলে বদলে যাবে।\nতার আগে এখনকার হিসাবের একটা ব্যাকআপ ডাউনলোড হবে।": " records will be imported. Matching records will be replaced.\nA backup of the current data downloads first.", "দোকানের সেটিংসও আনবেন? (": "Import shop settings too? (", ")\nনাম, bKash নম্বর, এলাকা, চার্জ, সময় বদলে যাবে।": ")\nName, bKash number, areas, charge and hours will change.", "আনা হয়েছে।": "Imported.", "ধন্যবাদ": "Thank you", "প্রিন্ট হয়নি। প্রিন্টার চালু আছে কিনা দেখুন, অথবা অন্য সংযোগ (ছবি শেয়ার) বেছে নিন।": "Printing failed. Check the printer is on, or choose another connection (share image).", "টেস্ট প্রিন্ট": "Test print", "আইটেম শেষ": "Item finished", "TrxID মেলেনি": "TrxID did not match", "ডেলিভারি এলাকার বাইরে": "Outside delivery area", "এখন খুব ব্যস্ত": "Too busy now", "কাস্টমারকে পাওয়া যায়নি": "Could not reach customer", "দাম মেলেনি": "Price mismatch", "অনলাইন #": "Online #", "Password (কমপক্ষে ৬ অক্ষর)": "Password (at least 6 characters)", "নতুন অ্যাকাউন্ট খুলুন": "Create a new account", "Password ভুলে গেছি": "Forgot password", "← লগইনে ফিরে যান": "← Back to log in", "কর্মচারী হলে": "If you are staff", "মালিক আপনার এই email যোগ করলে, email-এ পাঠানো লিংকে চাপ দিয়ে তারপর \"আবার দেখুন\" চাপুন।": "After the owner adds this email, tap the link sent to your email, then press \"Check again\".", "যাচাইয়ের email পাঠান": "Send verification email", "আবার দেখুন": "Check again", "দোকানের মালিক হলে": "If you own the shop", "দোকানের নাম": "Shop name", "নতুন দোকান খুলুন": "Open a new shop", "লগআউট": "Log out", "প্রিন্টার": "Printer", "নাম": "Name", "যেমন: কাউন্টার প্রিন্টার": "e.g. Counter printer", "কাগজ": "Paper", "সংযোগ": "Connection", "Bluetooth (সরাসরি)": "Bluetooth (direct)", "USB (সরাসরি)": "USB (direct)", "ফোন/কম্পিউটারের Print (WiFi, USB)": "Phone/computer Print (WiFi, USB)", "ছবি শেয়ার (প্রিন্টার অ্যাপ)": "Share image (printer app)", "PDF ডাউনলোড": "Download PDF", "প্রিন্টার যোগ করুন": "Add printer", "কাস্টমার পেজ": "Customer page", "দোকান এখন বন্ধ (অর্ডার নেবে না)": "Shop is closed now (no orders)", "কাস্টমার কোন ভাষায় দেখবে": "Language customers see", "রং": "Colour", "নীল + হলুদ": "Navy + yellow", "কালো + সোনালি": "Black + gold", "সাদা পরিষ্কার": "Clean white", "স্লোগান": "Slogan", "ঠিকানা": "Address", "ফোন / WhatsApp": "Phone / WhatsApp", "নিচের লেখা (Facebook নাম ইত্যাদি)": "Footer text (Facebook name etc.)", "সেভ": "Save", "অফার": "Offers", "অফারের নাম": "Offer name", "ছোট বর্ণনা": "Short description", "কী কী থাকবে (প্রতি লাইনে একটা)": "What is included (one per line)", "আগের দাম (না দিলেও চলবে)": "Old price (optional)", "অফারের দাম": "Offer price", "আজ নেই / স্পেশাল / নতুন": "Not today / Special / New", "আইটেম খুঁজুন": "Find an item", "কাস্টমারের অর্ডার লিংক": "Customer order link", "লিংক কপি / শেয়ার": "Copy / share link", "QR কোড ডাউনলোড": "Download QR code", "দোকান ও কর্মচারী": "Shop & staff", "bKash Merchant নম্বর": "bKash Merchant number", "ডেলিভারি এলাকা (প্রতি লাইনে একটা)": "Delivery areas (one per line)", "ডেলিভারিতে সর্বনিম্ন খাবারের দাম": "Minimum food amount for delivery", "অর্ডার শুরু (0–23 ঘণ্টা)": "Orders open (hour 0–23)", "অর্ডার বন্ধ (1–24 ঘণ্টা)": "Orders close (hour 1–24)", "ডেলিভারি ম্যানের WhatsApp নম্বর": "Delivery man's WhatsApp number", "কর্মচারীর email": "Staff email", "কর্মচারী যোগ করুন": "Add staff", "ব্যাকআপ ডাউনলোড": "Download backup", "ব্যাকআপ / মেনু ফাইল আনুন": "Import backup / menu file"};
+var EN={"🔁 বদলে দিন": "🔁 Swap", "\nবিক্রির হিসাব থেকেও বাদ যাবে।": "\nIt will also be removed from sales.", "বদলটা চূড়ান্ত করবেন?": "Confirm the change?", "🔁 আইটেম বদলান": "🔁 Change items", "✖ অর্ডার ক্যানসেল": "✖ Cancel order", "✅ কাস্টমার বদলে রাজি।": "✅ Customer agreed to the change.", "বদল চূড়ান্ত করুন": "Apply the change","⚠️ বাড়তি টাকার TrxID আগে ব্যবহার হয়েছে": "⚠️ The extra-payment TrxID was used before", "অন্তত একটা আইটেম রাখুন, না হলে Reject করুন।": "Keep at least one item, or Reject.", "কিছু বদলানো হয়নি।": "Nothing was changed.", "আপনার অর্ডার #": "Your order #", " একটু বদলাতে চাই। এই লিংক খুলে দেখে রাজি কিনা জানান: ": " needs a small change. Open this link and tell us if you agree: ", "✏️ অর্ডার এডিট": "✏️ Edit order", "+ আইটেম যোগ করুন": "+ Add item", "কেন বদলাচ্ছেন (যেমন: বার্গার শেষ)": "Why? (e.g. burger sold out)", "কাস্টমারকে পাঠান": "Send to customer", "বন্ধ": "Close", "নতুন মোট ": "New total ", "আগে ": "was ", "কাস্টমার এখনো উত্তর দেননি।": "The customer has not answered yet.", "কাস্টমারকে ফেরত দিতে হবে: ": "Refund to customer: ", "⏳ কাস্টমারের উত্তরের অপেক্ষা (নতুন মোট ": "⏳ Waiting for customer (new total ", "কাস্টমারকে WhatsApp": "WhatsApp customer", "এডিট বাতিল": "Cancel edit", "✅ কাস্টমার এডিটে রাজি। এখন Accept করুন।": "✅ Customer agreed. Accept now.", "❌ কাস্টমার রাজি না। আগের অর্ডারই আছে।": "❌ Customer said no. The old order stands.","কত মিনিট লিখুন (১ থেকে ৩০০)।": "Type the minutes (1 to 300).", " এই তালিকা থেকে ডিলেট করবেন? বিক্রির হিসাব থেকে যাবে।": ": delete it from this list? The sale stays in your records.", "🍽️ তৈরি": "🍽️ Ready", "বাকি ": "left ", "⏰ সময় শেষ": "⏰ Time is up", "আরও মিনিট": "More minutes", "⏱ সময় বাড়ান": "⏱ Add time", "🍽️ রান্না শেষ": "🍽️ Food ready", "🗑 ডিলেট": "🗑 Delete", "কত মিনিট লাগবে:": "Minutes needed:", "মিনিট": "Minutes","Email বা password ভুল।": "Wrong email or password.", "এই email-এ অ্যাকাউন্ট আছে, লগইন করুন।": "This email already has an account. Please log in.", "Password কমপক্ষে ৬ অক্ষরের দিন।": "Use at least 6 characters for the password.", "Email ঠিকমতো লিখুন।": "Enter a valid email.", "ইন্টারনেট নেই।": "No internet.", "অনুমতি নেই। Firestore Rules বসানো হয়েছে কিনা দেখুন।": "Permission denied. Check that the Firestore Rules are published.", "সমস্যা হয়েছে: ": "Something went wrong: ", "লগইন": "Log in", "নতুন অ্যাকাউন্ট": "New account", "অ্যাকাউন্ট খুলুন": "Create account", "Password বদলান": "Reset password", "email-এ লিংক পাঠান": "Email me a link", "অপেক্ষা করুন…": "Please wait…", "এই email-এ অ্যাকাউন্ট থাকলে লিংক পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।": "If this email has an account, a link was sent. Check Spam too.", "Email পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।": "Email sent. Check Spam too.", "দোকানের নাম লিখুন।": "Enter the shop name.", "কিছু হিসাব এখনো ইন্টারনেটে জমা হয়নি। লগআউট করলে সেগুলো হারাবে। তবুও লগআউট করবেন?": "Some records are not uploaded yet and will be lost if you log out. Log out anyway?", "লোড হচ্ছে…": "Loading…", "বাদ দিন": "Remove", " কে বাদ দেবেন?": " — remove this person?", "ডেলিভারি ম্যানের ১১ সংখ্যার নম্বর লিখুন, অথবা খালি রাখুন।": "Enter the delivery man's 11 digit number, or leave it empty.", "চার্জ, সর্বনিম্ন দাম আর সময় ঠিকমতো লিখুন।": "Check the charge, minimum amount and hours.", "সেভ হয়েছে": "Saved", "অফার যোগ করুন": "Add offer", " (বন্ধ)": " (off)", "বন্ধ করুন": "Turn off", "চালু করুন": "Turn on", "বদল": "Edit", "অফার সেভ করুন": "Save offer", "মুছুন": "Delete", " মুছবেন?": " — delete?", "অফারের নাম আর দাম লিখুন।": "Enter the offer name and price.", "এই নামে আরেকটা অফার আছে।": "Another offer has this name.", "সর্বোচ্চ ১০টা অফার রাখা যায়।": "You can keep up to 10 offers.", "আজ নেই": "Not today", "স্পেশাল": "Special", "নতুন": "New", "লিংক কপি হয়েছে": "Link copied", "⚠️ এই TrxID আগে অর্ডার #": "⚠️ This TrxID was used before on order #", ")-এ ব্যবহার হয়েছে": ")", "⚠️ দাম মেনুর সাথে মিলছে না: ": "⚠️ Price does not match the menu: ", "মোট অঙ্ক": "total amount", "অর্ডারটা আগেই অন্য কেউ দেখেছে।": "Someone else already handled this order.", "করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।": "It did not work. Check your internet and try again.", "মেনু এখনো লোড হয়নি। একটু পরে আবার চাপুন।": "The menu is still loading. Try again shortly.", "এই অর্ডারের দাম মেনুর সাথে মেলে না, তাই Accept করা যাবে না। Reject করে কাস্টমারকে ফোন করুন।": "The price does not match the menu, so it cannot be accepted. Reject it and call the customer.", "bKash অ্যাপে ": "In the bKash app, did you match Tk ", " TK আর TrxID ": " and TrxID ", " মিলিয়েছেন?": "?", "ডেলিভারি চার্জ": "Delivery charge", "অর্ডার #": "Order #", " বাতিল করবেন? কারণ: ": " — reject it? Reason: ", "\nটাকা পেয়ে থাকলে কাস্টমারকে ফেরত দিতে হবে।": "\nIf you received money, refund the customer.", "ডেলিভারি: ": "Delivery: ", "দোকানে, টেবিল ": "Dine in, table ", "মোট ": "Total ", " (চার্জ ": " (charge ", "কাউন্টারে দেবে": "Pays at counter", "অনুরোধ: ": "Request: ", "ডেলিভারি অর্ডার #": "Delivery order #", "নাম: ": "Name: ", "ফোন: ": "Phone: ", "ঠিকানা: ": "Address: ", " TK bKash-এ দেওয়া, টাকা নিতে হবে না।": " TK paid by bKash. Do not collect money.", "টাকা নিতে হবে: ": "Collect: ", "অনলাইন অর্ডার": "Online orders", " · নতুন ": " · new ", "টা": " ", "🔇 শব্দ বন্ধ": "🔇 Sound off", "🔔 শব্দ চালু": "🔔 Sound on", " তারিখের অর্ডার": " order date", "Accept, কত মিনিটে:": "Accept, ready in:", " মি": " min", "বাতিলের কারণ": "Reject reason", "দাম মেলেনি, তাই Accept বন্ধ। Reject করুন।": "Price mismatch: Accept is blocked. Reject it.", "✅ গ্রহণ (": "✅ Accepted (", " মি)": " min)", "✖ বাতিল: ": "✖ Rejected: ", "ডেলিভারি ম্যানকে WhatsApp": "WhatsApp the delivery man", "যোগ করা গেল না। এই email হয়তো অন্য দোকানে যুক্ত আছে।": "Could not add. This email may belong to another shop.", "এটা ঠিক ব্যাকআপ ফাইল না।": "This is not a valid backup file.", "ফাইলটা নষ্ট বা অন্য ধরনের। কিছু বদলানো হয়নি।": "The file is damaged or of another kind. Nothing was changed.", "ফাইলে কিছু পাওয়া যায়নি।": "Nothing found in the file.", " টা রেকর্ড আনবেন? একই রেকর্ড থাকলে বদলে যাবে।\nতার আগে এখনকার হিসাবের একটা ব্যাকআপ ডাউনলোড হবে।": " records will be imported. Matching records will be replaced.\nA backup of the current data downloads first.", "দোকানের সেটিংসও আনবেন? (": "Import shop settings too? (", ")\nনাম, bKash নম্বর, এলাকা, চার্জ, সময় বদলে যাবে।": ")\nName, bKash number, areas, charge and hours will change.", "আনা হয়েছে।": "Imported.", "ধন্যবাদ": "Thank you", "প্রিন্ট হয়নি। প্রিন্টার চালু আছে কিনা দেখুন, অথবা অন্য সংযোগ (ছবি শেয়ার) বেছে নিন।": "Printing failed. Check the printer is on, or choose another connection (share image).", "টেস্ট প্রিন্ট": "Test print", "আইটেম শেষ": "Item finished", "TrxID মেলেনি": "TrxID did not match", "ডেলিভারি এলাকার বাইরে": "Outside delivery area", "এখন খুব ব্যস্ত": "Too busy now", "কাস্টমারকে পাওয়া যায়নি": "Could not reach customer", "দাম মেলেনি": "Price mismatch", "অনলাইন #": "Online #", "Password (কমপক্ষে ৬ অক্ষর)": "Password (at least 6 characters)", "নতুন অ্যাকাউন্ট খুলুন": "Create a new account", "Password ভুলে গেছি": "Forgot password", "← লগইনে ফিরে যান": "← Back to log in", "কর্মচারী হলে": "If you are staff", "মালিক আপনার এই email যোগ করলে, email-এ পাঠানো লিংকে চাপ দিয়ে তারপর \"আবার দেখুন\" চাপুন।": "After the owner adds this email, tap the link sent to your email, then press \"Check again\".", "যাচাইয়ের email পাঠান": "Send verification email", "আবার দেখুন": "Check again", "দোকানের মালিক হলে": "If you own the shop", "দোকানের নাম": "Shop name", "নতুন দোকান খুলুন": "Open a new shop", "লগআউট": "Log out", "প্রিন্টার": "Printer", "নাম": "Name", "যেমন: কাউন্টার প্রিন্টার": "e.g. Counter printer", "কাগজ": "Paper", "সংযোগ": "Connection", "Bluetooth (সরাসরি)": "Bluetooth (direct)", "USB (সরাসরি)": "USB (direct)", "ফোন/কম্পিউটারের Print (WiFi, USB)": "Phone/computer Print (WiFi, USB)", "ছবি শেয়ার (প্রিন্টার অ্যাপ)": "Share image (printer app)", "PDF ডাউনলোড": "Download PDF", "প্রিন্টার যোগ করুন": "Add printer", "কাস্টমার পেজ": "Customer page", "দোকান এখন বন্ধ (অর্ডার নেবে না)": "Shop is closed now (no orders)", "কাস্টমার কোন ভাষায় দেখবে": "Language customers see", "রং": "Colour", "নীল + হলুদ": "Navy + yellow", "কালো + সোনালি": "Black + gold", "সাদা পরিষ্কার": "Clean white", "স্লোগান": "Slogan", "ঠিকানা": "Address", "ফোন / WhatsApp": "Phone / WhatsApp", "নিচের লেখা (Facebook নাম ইত্যাদি)": "Footer text (Facebook name etc.)", "সেভ": "Save", "অফার": "Offers", "অফারের নাম": "Offer name", "ছোট বর্ণনা": "Short description", "কী কী থাকবে (প্রতি লাইনে একটা)": "What is included (one per line)", "আগের দাম (না দিলেও চলবে)": "Old price (optional)", "অফারের দাম": "Offer price", "আজ নেই / স্পেশাল / নতুন": "Not today / Special / New", "আইটেম খুঁজুন": "Find an item", "কাস্টমারের অর্ডার লিংক": "Customer order link", "লিংক কপি / শেয়ার": "Copy / share link", "QR কোড ডাউনলোড": "Download QR code", "দোকান ও কর্মচারী": "Shop & staff", "bKash Merchant নম্বর": "bKash Merchant number", "ডেলিভারি এলাকা (প্রতি লাইনে একটা)": "Delivery areas (one per line)", "ডেলিভারিতে সর্বনিম্ন খাবারের দাম": "Minimum food amount for delivery", "অর্ডার শুরু (0–23 ঘণ্টা)": "Orders open (hour 0–23)", "অর্ডার বন্ধ (1–24 ঘণ্টা)": "Orders close (hour 1–24)", "ডেলিভারি ম্যানের WhatsApp নম্বর": "Delivery man's WhatsApp number", "কর্মচারীর email": "Staff email", "কর্মচারী যোগ করুন": "Add staff", "ব্যাকআপ ডাউনলোড": "Download backup", "ব্যাকআপ / মেনু ফাইল আনুন": "Import backup / menu file"};
 function tr(s){return lang==="en"&&Object.hasOwn(EN,s)?EN[s]:s}
 function translatePage(){
   const skip=new Set(["cItems","ofList","mList","prList","webList","bn"]);
@@ -3201,7 +3201,7 @@ function publish(){
   if(json===published)return;published=json;
   fs.doc("public/"+sid).set(body).catch(e=>{published="";fail(e)});
 }
-let webNew=[],webToday=[],trxSeen={},reasonPick={},known=null,audio=null,mute=false,webBusy=false;
+let webNew=[],webToday=[],trxSeen={},reasonPick={},etaPick={},addPick={},webEdit={},editMsg={},trx2Seen={},known=null,audio=null,mute=false,webBusy=false;
 try{mute=localStorage.getItem("mute")==="1"}catch(e){}
 function beep(){
   if(mute||!audio)return;
@@ -3214,14 +3214,89 @@ setInterval(()=>{if(webNew.length)beep()},12000);
 function watchWeb(){
   db.collection("online").where("status","==","new").onSnapshot(q=>{
     const list=rows(q);if(known&&list.some(o=>!known.has(o.id)))beep();else if(!known&&list.length)beep();
-    known=new Set(list.map(o=>o.id));webNew=list;list.forEach(checkTrx);drawWeb();
+    known=new Set(list.map(o=>o.id));webNew=list;list.forEach(checkTrx);list.forEach(checkTrx2);drawWeb();
   },fail);
-  db.collection("online").where("day","==",today()).onSnapshot(q=>{webToday=rows(q);drawWeb()},fail);
+  db.collection("online").where("day","==",today()).onSnapshot(q=>{webToday=rows(q);webToday.forEach(checkTrx2);drawWeb()},fail);
 }
 async function checkTrx(o){
   if(!o.trx||trxSeen[o.id]!==undefined)return;trxSeen[o.id]="";
   try{const q=await db.collection("online").where("trx","==",o.trx).get(),other=rows(q).find(x=>x.id!==o.id);
     if(other){trxSeen[o.id]=tr("⚠️ এই TrxID আগে অর্ডার #")+other.no+" ("+other.day+tr(")-এ ব্যবহার হয়েছে");drawWeb()}}catch(e){delete trxSeen[o.id]}
+}
+/* a second TrxID (extra money after an edit) must not be a re-used one */
+async function checkTrx2(o){
+  if(!o.trx2||trx2Seen[o.id]!==undefined)return;trx2Seen[o.id]="";
+  try{const c=db.collection("online"),a=rows(await c.where("trx","==",o.trx2).get()),b=rows(await c.where("trx2","==",o.trx2).get()).filter(x=>x.id!==o.id);
+    const other=a[0]||b[0];if(o.trx2===o.trx||other){trx2Seen[o.id]=tr("⚠️ বাড়তি টাকার TrxID আগে ব্যবহার হয়েছে");drawWeb()}}catch(e){delete trx2Seen[o.id]}
+}
+/* the order as it will be served: the edited version once the customer agreed */
+const agreed=o=>o.editState==="ok"&&o.edit?{...o,lines:o.edit.lines,sub:o.edit.sub,total:o.edit.total}:o;
+const menuList=()=>[...current().flatMap(c=>c.i),...(shop.offers||[]).filter(x=>x.on).map(x=>({n:x.title,p:x.price}))];
+function sendEdit(o){
+  const lines=webEdit[o.id].filter(l=>l.qty>0).map(l=>({item:l.item,price:l.price,qty:l.qty}));
+  if(!lines.length){alert(tr("অন্তত একটা আইটেম রাখুন, না হলে Reject করুন।"));return}
+  if(JSON.stringify(lines)===JSON.stringify(o.lines.map(l=>({item:l.item,price:l.price,qty:l.qty})))){alert(tr("কিছু বদলানো হয়নি।"));return}
+  const food=r(lines.reduce((a,l)=>a+l.qty*l.price,0));
+  document.activeElement.blur();
+  orderRef(o).update({edit:{lines,sub:food,total:r(food+o.fee),msg:(editMsg[o.id]||"").trim().slice(0,120)},editState:"sent",editV:(o.editV||0)+1,trx2:""})
+    .then(()=>{delete webEdit[o.id];delete editMsg[o.id];delete trx2Seen[o.id];drawWeb()}).catch(webFail);
+}
+function tellCustomer(o){
+  const url=new URL("order.html?s="+sid,location.href).href;
+  window.open("https://wa.me/88"+o.phone+"?text="+encodeURIComponent(shop.name+": "+tr("আপনার অর্ডার #")+o.no+tr(" একটু বদলাতে চাই। এই লিংক খুলে দেখে রাজি কিনা জানান: ")+url),"_blank");
+}
+function swapBox(lines,l){
+  const sel=el("select"),first=el("option",tr("🔁 বদলে দিন"));first.value="";sel.append(first);sel.setAttribute("aria-label",l.item+" "+first.textContent);sel.className="swap";sel.style.width="auto";
+  const all=menuList();all.forEach((x,i)=>{if(same(x.n,l.item))return;const op=el("option",x.n+" · "+x.p+" TK");op.value=i;sel.append(op)});
+  sel.onchange=()=>{const x=all[sel.value];if(!x)return;const has=lines.find(y=>y!==l&&same(y.item,x.n)&&y.price===x.p);
+    if(has){has.qty+=l.qty||1;lines.splice(lines.indexOf(l),1)}else Object.assign(l,{item:x.n,price:x.p,qty:l.qty||1});sel.blur();drawWeb()};
+  return sel;
+}
+const REASON_LIST=["আইটেম শেষ","TrxID মেলেনি","ডেলিভারি এলাকার বাইরে","এখন খুব ব্যস্ত","কাস্টমারকে পাওয়া যায়নি","দাম মেলেনি"];
+function reasonBox(o){
+  const sel=el("select");sel.style.width="auto";sel.setAttribute("aria-label",tr("বাতিলের কারণ"));
+  REASON_LIST.forEach(t=>{const op=el("option",tr(t));op.value=t;sel.append(op)});
+  sel.value=reasonPick[o.id]||REASON_LIST[0];sel.onchange=()=>{reasonPick[o.id]=sel.value;sel.blur()};return sel;
+}
+const startWebEdit=o=>{webEdit[o.id]=agreed(o).lines.map(l=>({...l}));drawWeb()};
+/* cancelling never needs the customer's approval; an accepted order also leaves the sales */
+async function cancelAccepted(o){
+  const reason=reasonPick[o.id]||REASON_LIST[0];
+  if(!confirm(tr("অর্ডার #")+o.no+tr(" বাতিল করবেন? কারণ: ")+tr(reason)+tr("\nবিক্রির হিসাব থেকেও বাদ যাবে।")+(o.pay==="bkash"?"\n"+tr("কাস্টমারকে ফেরত দিতে হবে: ")+o.total+" TK":"")))return;
+  try{const b=fs.batch();b.set(orderRef(o),{...noId(o),status:"rejected",reason,editState:"",decidedAt:Date.now()});b.delete(fs.doc("shops/"+sid+"/sales/web_"+o.id));await b.commit();delete webEdit[o.id]}catch(e){webFail()}
+}
+const noId=o=>{const x={...o};delete x.id;return x};
+/* the customer agreed to a change on an order that was already accepted: update the order and its sale */
+async function applyEdit(o){
+  const e=o.edit,more=r(e.total-o.total);
+  if(o.pay==="bkash"&&!confirm((more>0?tr("bKash অ্যাপে ")+more+tr(" TK আর TrxID ")+o.trx2+tr(" মিলিয়েছেন?"):more<0?tr("কাস্টমারকে ফেরত দিতে হবে: ")+(-more)+" TK":tr("বদলটা চূড়ান্ত করবেন?"))))return;
+  try{
+    const ref=fs.doc("shops/"+sid+"/sales/web_"+o.id),snap=await ref.get(),b=fs.batch();
+    if(snap.exists){
+      const sale=snap.data(),day=today(),lines=e.lines.map(l=>({item:l.item,qty:l.qty,price:l.price}));if(o.fee)lines.push({item:tr("ডেলিভারি চার্জ"),qty:1,price:o.fee});
+      let list=pays(sale).map(x=>({...x}));
+      if(o.pay==="bkash"&&more>0)list.push({a:more,m:"bkash",day});
+      let over=r(sumPay(list)-e.total);
+      for(let i=list.length-1;i>=0&&over>0;i--){const cut=Math.min(over,list[i].a);list[i].a=r(list[i].a-cut);over=r(over-cut)}
+      list=list.filter(x=>x.a>0);const got=r(sumPay(list));
+      b.set(ref,{...sale,lines,pays:list,payDays:[...new Set(list.map(x=>x.day))],given:got||null,paid:got>=e.total,trx:[sale.trx,more>0?o.trx2:""].filter(Boolean).join(", ")});
+    }
+    b.set(orderRef(o),{...noId(o),lines:e.lines,sub:e.sub,total:e.total,editState:""});
+    await b.commit();
+  }catch(x){webFail()}
+}
+function webEditor(o){
+  const box=el("div",null,"np"),lines=webEdit[o.id];box.style.cssText="display:flex;flex-direction:column;gap:8px";
+  box.append(el("b",tr("✏️ অর্ডার এডিট")));
+  lines.forEach(l=>{const row=el("div",null,"acts");row.style.alignItems="center";
+    row.append(btn("−","",()=>{l.qty=Math.max(0,l.qty-1);drawWeb()}),el("b",String(l.qty)),btn("+","",()=>{l.qty++;drawWeb()}),el("span",l.item+" · "+r(l.qty*l.price)+" TK"),swapBox(lines,l));box.append(row)});
+  const sel=el("select"),first=el("option",tr("+ আইটেম যোগ করুন"));first.value="";sel.append(first);sel.setAttribute("aria-label",first.textContent);
+  const all=menuList();all.forEach((x,i)=>{const op=el("option",x.n+" · "+x.p+" TK");op.value=i;sel.append(op)});
+  sel.onchange=()=>{const x=all[sel.value];if(!x)return;const l=lines.find(y=>same(y.item,x.n)&&y.price===x.p);if(l)l.qty++;else lines.push({item:x.n,price:x.p,qty:1});sel.blur();drawWeb()};
+  const msg=el("input");msg.maxLength=120;msg.placeholder=tr("কেন বদলাচ্ছেন (যেমন: বার্গার শেষ)");msg.value=editMsg[o.id]||"";msg.oninput=()=>{editMsg[o.id]=msg.value};msg.onblur=()=>setTimeout(drawWeb,400);
+  const food=r(lines.reduce((a,l)=>a+l.qty*l.price,0)),a=el("div",null,"acts");
+  a.append(btn(tr("কাস্টমারকে পাঠান"),"primary",()=>sendEdit(o)),btn(tr("বন্ধ"),"",()=>{delete webEdit[o.id];drawWeb()}));
+  box.append(sel,msg,el("b",tr("নতুন মোট ")+r(food+o.fee)+" TK ("+tr("আগে ")+o.total+")"),a);return box;
 }
 function priceWarn(o){
   if(!menuReady)return "";const all=[...current().flatMap(c=>c.i),...(shop.offers||[]).map(o=>({n:o.title,p:o.price}))];
@@ -3237,14 +3312,16 @@ async function decide(o,change,sale){
   catch(e){alert(e.message==="done"?tr("অর্ডারটা আগেই অন্য কেউ দেখেছে।"):tr("করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।"))}
   webBusy=false;
 }
-function accept(o,eta){
+function accept(first,eta){
   if(!menuReady||!(menuDoc||itemsReady)){alert(tr("মেনু এখনো লোড হয়নি। একটু পরে আবার চাপুন।"));return}
+  if(first.editState==="sent"){alert(tr("কাস্টমার এখনো উত্তর দেননি।"));return}
+  const o=agreed(first),changed=o!==first,more=changed?r(o.total-first.total):0;
   if(priceWarn(o)){alert(tr("এই অর্ডারের দাম মেনুর সাথে মেলে না, তাই Accept করা যাবে না। Reject করে কাস্টমারকে ফোন করুন।"));return}
-  if(o.pay==="bkash"&&!confirm(tr("bKash অ্যাপে ")+o.total+tr(" TK আর TrxID ")+o.trx+tr(" মিলিয়েছেন?")))return;
-  const day=today(),paid=o.pay==="bkash",lines=o.lines.map(l=>({item:l.item,qty:l.qty,price:l.price}));
+  if(o.pay==="bkash"&&!confirm(tr("bKash অ্যাপে ")+first.total+tr(" TK আর TrxID ")+o.trx+(more>0?" + "+more+tr(" TK আর TrxID ")+o.trx2:"")+tr(" মিলিয়েছেন?")+(more<0?"\n"+tr("কাস্টমারকে ফেরত দিতে হবে: ")+(-more)+" TK":"")))return;
+  const day=today(),paid=o.pay==="bkash",lines=o.lines.map(l=>({item:l.item,qty:l.qty,price:l.price})),trx=[o.trx,more>0?o.trx2:""].filter(Boolean).join(", ");
   if(o.fee)lines.push({item:tr("ডেলিভারি চার্জ"),qty:1,price:o.fee});
   const pays=paid?[{a:o.total,m:"bkash",day}]:[];
-  decide(o,{status:"accepted",eta,decidedAt:Date.now()},{lines,disc:0,table:o.table||"",who:o.name+" "+o.phone,pays,payDays:paid?[day]:[],given:paid?o.total:null,paid,day,ts:Date.now(),no:o.no,trx:o.trx||""});
+  decide(first,{status:"accepted",editState:"",eta,decidedAt:Date.now(),...(changed?{lines:o.lines,sub:o.sub,total:o.total}:{})},{lines,disc:0,table:o.table||"",who:o.name+" "+o.phone,pays,payDays:paid?[day]:[],given:paid?o.total:null,paid,day,ts:Date.now(),no:o.no,trx});
 }
 function reject(o){
   const reason=reasonPick[o.id]||"আইটেম শেষ";
@@ -3265,25 +3342,62 @@ function sendRider(o){
   const text=[tr("ডেলিভারি অর্ডার #")+o.no+" ("+shop.name+")",tr("নাম: ")+o.name,tr("ফোন: ")+o.phone,tr("ঠিকানা: ")+o.area+", "+o.address,...o.lines.map(l=>l.qty+" × "+l.item),o.note?tr("অনুরোধ: ")+o.note:"",o.pay==="bkash"?tr("মোট ")+o.total+tr(" TK bKash-এ দেওয়া, টাকা নিতে হবে না।"):tr("টাকা নিতে হবে: ")+o.total+" TK"].filter(Boolean).join("\n");
   window.open("https://wa.me/"+(shop.rider?"88"+shop.rider:"")+"?text="+encodeURIComponent(text),"_blank");
 }
+/* a minutes box that keeps what was typed when the list is redrawn */
+function minBox(store,id,label){
+  const i=el("input");i.type="number";i.inputMode="numeric";i.min=1;i.max=300;i.placeholder=label;i.setAttribute("aria-label",label);i.style.cssText="width:8.5em;flex:none";
+  i.value=store[id]||"";i.oninput=()=>{store[id]=i.value};i.onblur=()=>setTimeout(drawWeb,400);return i;
+}
+const minutes=v=>{const n=Number(v);return Number.isInteger(n)&&n>=1&&n<=300?n:0};
+const orderRef=o=>fs.doc("shops/"+sid+"/online/"+o.id);
+const webFail=()=>alert(tr("করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।"));
+function extend(o){
+  const add=minutes(addPick[o.id]);if(!add){alert(tr("কত মিনিট লিখুন (১ থেকে ৩০০)।"));return}
+  delete addPick[o.id];document.activeElement.blur();
+  /* count the extra time from now if the first time already ran out */
+  const gone=Math.ceil((Date.now()-o.decidedAt)/60000);
+  orderRef(o).update({eta:Math.max(o.eta,gone)+add,added:(o.added||0)+add,ready:false}).catch(webFail);
+}
+function removeOrder(o){
+  if(!confirm(tr("অর্ডার #")+o.no+tr(" এই তালিকা থেকে ডিলেট করবেন? বিক্রির হিসাব থেকে যাবে।")))return;
+  orderRef(o).delete().catch(webFail);
+}
+function doneCard(o){
+  const li=el("li"),ok=o.status==="accepted",left=ok?Math.ceil((o.decidedAt+o.eta*60000-Date.now())/60000):0;
+  li.append(el("span","#"+o.no+" · "+o.name+" · "+o.total+" TK · "+(!ok?tr("✖ বাতিল: ")+tr(o.reason):o.ready?tr("🍽️ তৈরি"):tr("✅ গ্রহণ (")+o.eta+tr(" মি)")+(left>0?" · "+tr("বাকি ")+left+tr(" মি"):" · "+tr("⏰ সময় শেষ")))));
+  if(ok&&!o.ready){const a=el("div",null,"acts");a.append(minBox(addPick,o.id,tr("আরও মিনিট")),btn(tr("⏱ সময় বাড়ান"),"",()=>extend(o)),btn(tr("🍽️ রান্না শেষ"),"primary",()=>orderRef(o).update({ready:true}).catch(webFail)));li.append(a)}
+  if(ok&&!o.ready){
+    const st=el("div",null,"acts");
+    if(o.editState==="sent")st.append(el("b",tr("⏳ কাস্টমারের উত্তরের অপেক্ষা (নতুন মোট ")+o.edit.total+" TK)"),btn(tr("কাস্টমারকে WhatsApp"),"primary",()=>tellCustomer(o)),btn(tr("এডিট বাতিল"),"",()=>orderRef(o).update({editState:""}).catch(webFail)));
+    else if(o.editState==="ok")st.append(el("b",tr("✅ কাস্টমার বদলে রাজি।")+(o.trx2?" TrxID "+o.trx2:"")+(trx2Seen[o.id]?" "+trx2Seen[o.id]:"")),btn(tr("বদল চূড়ান্ত করুন"),"primary",()=>applyEdit(o)));
+    else if(o.editState==="no")st.append(el("b",tr("❌ কাস্টমার রাজি না। আগের অর্ডারই আছে।")));
+    li.append(st);
+    if(webEdit[o.id])li.append(webEditor(o));else if(o.editState!=="sent"){const c=el("div",null,"acts");c.append(btn(tr("🔁 আইটেম বদলান"),"",()=>startWebEdit({...o,editState:""})));li.append(c)}
+    const c=el("div",null,"acts");c.append(reasonBox(o),btn(tr("✖ অর্ডার ক্যানসেল"),"danger",()=>cancelAccepted(o)));li.append(c);
+  }
+  const a=el("div",null,"acts");
+  if(ok&&o.type==="delivery")a.append(btn(tr("ডেলিভারি ম্যানকে WhatsApp"),"primary",()=>sendRider(o)));
+  a.append(btn(tr("🗑 ডিলেট"),"danger",()=>removeOrder(o)));li.append(a);return li;
+}
+setInterval(()=>{if(webToday.some(o=>o.status==="accepted"&&!o.ready))drawWeb()},30000);
 function drawWeb(){
-  if(document.activeElement&&$("webList").contains(document.activeElement)&&document.activeElement.tagName==="SELECT")return;
+  if(document.activeElement&&$("webList").contains(document.activeElement)&&/^(SELECT|INPUT)$/.test(document.activeElement.tagName))return;
   const done=webToday.filter(o=>o.status!=="new").sort((a,b)=>b.no-a.no);
   $("webBox").hidden=!webNew.length&&!done.length;
   $("webH").textContent=tr("অনলাইন অর্ডার")+(webNew.length?tr(" · নতুন ")+webNew.length+tr("টা"):"");
   $("webMute").textContent=mute?tr("🔇 শব্দ বন্ধ"):tr("🔔 শব্দ চালু");
   $("webList").replaceChildren(...[...webNew].sort((a,b)=>(a.day+String(a.no).padStart(5,"0")).localeCompare(b.day+String(b.no).padStart(5,"0"))).map(o=>{
-    const li=webCard(o);
-    [trxSeen[o.id],priceWarn(o),o.day!==today()?"⚠️ "+o.day+tr(" তারিখের অর্ডার"):""].filter(Boolean).forEach(w=>{const d=el("div",null,"np");d.append(el("b",w));li.append(d)});
-    const yes=el("div",null,"acts");yes.append(el("span",tr("Accept, কত মিনিটে:")));
-    [20,30,45].forEach(m=>yes.append(btn(m+tr(" মি"),"primary",()=>accept(o,m))));
-    const no=el("div",null,"acts"),sel=el("select");sel.style.width="auto";sel.setAttribute("aria-label",tr("বাতিলের কারণ"));
-    ["আইটেম শেষ","TrxID মেলেনি","ডেলিভারি এলাকার বাইরে","এখন খুব ব্যস্ত","কাস্টমারকে পাওয়া যায়নি","দাম মেলেনি"].forEach(t=>{const op=el("option",tr(t));op.value=t;sel.append(op)});
-    sel.value=reasonPick[o.id]||"আইটেম শেষ";sel.onchange=()=>{reasonPick[o.id]=sel.value;sel.blur()};
-    if(priceWarn(o))yes.replaceChildren(el("b",tr("দাম মেলেনি, তাই Accept বন্ধ। Reject করুন।")));
-    no.append(sel,btn("Reject","danger",()=>reject(o)));li.append(yes,no);return li;
-  }),...done.map(o=>{const li=el("li");
-    li.append(el("span","#"+o.no+" · "+o.name+" · "+o.total+" TK · "+(o.status==="accepted"?tr("✅ গ্রহণ (")+o.eta+tr(" মি)"):tr("✖ বাতিল: ")+tr(o.reason))));if(o.status==="accepted"&&o.type==="delivery"){const a=el("div",null,"acts");a.append(btn(tr("ডেলিভারি ম্যানকে WhatsApp"),"primary",()=>sendRider(o)));li.append(a)}
-    return li}));
+    const li=webCard(agreed(o));
+    [trxSeen[o.id],trx2Seen[o.id],priceWarn(agreed(o)),o.day!==today()?"⚠️ "+o.day+tr(" তারিখের অর্ডার"):""].filter(Boolean).forEach(w=>{const d=el("div",null,"np");d.append(el("b",w));li.append(d)});
+    const yes=el("div",null,"acts");yes.append(el("span",tr("কত মিনিট লাগবে:")),minBox(etaPick,o.id,tr("মিনিট")));
+    yes.append(btn("Accept","primary",()=>{const m=minutes(etaPick[o.id]);if(!m){alert(tr("কত মিনিট লিখুন (১ থেকে ৩০০)।"));return}document.activeElement.blur();accept(o,m)}));
+    const no=el("div",null,"acts");
+    if(priceWarn(agreed(o)))yes.replaceChildren(el("b",tr("দাম মেলেনি, তাই Accept বন্ধ। Reject করুন।")));
+    if(o.editState==="sent"){yes.replaceChildren(el("b",tr("⏳ কাস্টমারের উত্তরের অপেক্ষা (নতুন মোট ")+o.edit.total+" TK)"),btn(tr("কাস্টমারকে WhatsApp"),"primary",()=>tellCustomer(o)),btn(tr("এডিট বাতিল"),"",()=>orderRef(o).update({editState:""}).catch(webFail)))}
+    else if(o.editState==="ok")li.append(el("b",tr("✅ কাস্টমার এডিটে রাজি। এখন Accept করুন।")+(o.trx2?" · TrxID "+o.trx2:"")));
+    else if(o.editState==="no")li.append(el("b",tr("❌ কাস্টমার রাজি না। আগের অর্ডারই আছে।")));
+    if(webEdit[o.id])li.append(webEditor(o));else{const e=el("div",null,"acts");e.append(btn(tr("🔁 আইটেম বদলান"),"",()=>startWebEdit(o)));li.append(e)}
+    no.append(reasonBox(o),btn(tr("✖ অর্ডার ক্যানসেল"),"danger",()=>reject(o)));li.append(yes,no);return li;
+  }),...done.map(doneCard));
 }
 $("webMute").onclick=()=>{mute=!mute;try{localStorage.setItem("mute",mute?"1":"0")}catch(e){}drawWeb();beep()};
 $("mAdd").onclick=()=>{const m=$("mEmail").value.trim().toLowerCase();if(!/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(m)){alert(tr("Email ঠিকমতো লিখুন।"));return}
