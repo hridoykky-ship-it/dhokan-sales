@@ -7,11 +7,23 @@ service cloud.firestore {
       return signedIn() && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/shops/$(sid)/members/$(request.auth.token.email));
     }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    // true until the admin switches billing on; then paid, free, or within 7 days
+    function billingOk(sid) {
+      let b = /databases/$(database)/documents/config/billing;
+      let l = /databases/$(database)/documents/licenses/$(sid);
+      return !exists(b) || get(b).data.on != true
+        || request.time < get(b).data.since + duration.value(7, 'd')
+        || (exists(l) && (get(l).data.get('paid', false) == true
+            || get(l).data.get('free', false) == true
+            || request.time < get(l).data.get('start', timestamp.value(0)) + duration.value(7, 'd')));
+    }
     function validOrder(sid) {
       let d = request.resource.data;
       let p = get(/databases/$(database)/documents/public/$(sid)).data;
       let hour = (request.time.hours() + 6) % 24;
       return d.keys().hasOnly(['no','day','ts','status','type','name','phone','area','address','table','note','lines','sub','fee','total','pay','trx'])
+        && billingOk(sid)
         && d.status == 'new' && d.ts == request.time
         && hour >= p.open && hour < p.close
         && p.get('closed', false) == false
@@ -58,7 +70,7 @@ service cloud.firestore {
         allow read, write: if owner(sid);
       }
       match /{part}/{id} {
-        allow read, write: if part in ['sales','expenses','items','menu'] && (owner(sid) || staff(sid));
+        allow read, write: if part in ['sales','expenses','items','menu','cash'] && (owner(sid) || staff(sid));
       }
     }
     // a customer's own profile and order history: only that customer
@@ -68,6 +80,27 @@ service cloud.firestore {
       match /orders/{oid} {
         allow read, write: if signedIn() && request.auth.uid == uid;
       }
+    }
+    match /admins/{uid} { allow get: if signedIn() && request.auth.uid == uid; }
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /licenses/{sid} {
+      allow get: if owner(sid) || staff(sid) || isAdmin();
+      allow list, update, delete: if isAdmin();
+      // a shop may only start its own trial, dated by the server
+      allow create: if isAdmin() || (owner(sid)
+        && request.resource.data.keys().hasOnly(['start','name','email'])
+        && request.resource.data.start == request.time);
+    }
+    match /payments/{sid} {
+      allow get: if owner(sid) || isAdmin();
+      allow list, delete: if isAdmin();
+      allow create, update: if isAdmin() || (owner(sid)
+        && request.resource.data.keys().hasOnly(['trx','at','name','status'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.trx is string && request.resource.data.trx.size() <= 30);
     }
     match /invites/{email} {
       allow get: if signedIn() && (request.auth.token.email == email || (resource != null && resource.data.shop == request.auth.uid));

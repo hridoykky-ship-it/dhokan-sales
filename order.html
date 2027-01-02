@@ -455,6 +455,6 @@ if(sid){let s=null;try{s=JSON.parse(localStorage.getItem(store))}catch(e){}if(s&
 if(!sid)say(L.bn.badLink);
 else fs.doc("public/"+sid).onSnapshot(d=>{
   if(!d.exists){if(!d.metadata.fromCache)say(L.bn.notReady);return}
-  shop=d.data();say("");view(!$("done").hidden);build();status();account();
+  shop=d.data();if(shop.until&&Date.now()>shop.until){shop.closed=true;shop.bkash=""}say("");view(!$("done").hidden);build();status();account();
 },()=>say(T("noMenu")));
 </script></body></html>

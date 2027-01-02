@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dhokan Sales Admin</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+section{border:1px solid #8886;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}input,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #8888}button{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:6px}code{word-break:break-all;user-select:all}h1,h2{margin:0;font-size:20px}h2{font-size:17px}#msg{color:#d33;font-weight:700}</style></head><body>
+<h1>👑 Dhokan Sales Admin</h1><div id="msg" role="alert"></div><div id="box">লোড হচ্ছে…</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBaOtAG4U9K64VtcCXlzH9Bf2IVIm8OpLc",authDomain:"dhokan-sales.firebaseapp.com",projectId:"dhokan-sales",appId:"1:681221727457:web:a1147148bd0d4d54fd83a0"});
+const auth=firebase.auth(),fs=firebase.firestore(),box=document.getElementById("box"),msg=document.getElementById("msg"),now=()=>firebase.firestore.FieldValue.serverTimestamp();
+const el=(t,text,cls)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(t,fn)=>{const b=el("button",t);b.type="button";b.onclick=async()=>{msg.textContent="";try{await fn()}catch(e){msg.textContent="হয়নি: "+(e.code||e.message)}};return b};
+const ms=t=>t&&t.toMillis?t.toMillis():Number(t)||0;
+const card=(title,...kids)=>{const s=el("section");s.append(el("h2",title),...kids);return s};
+function login(){
+  const m=el("input"),p=el("input");m.type="email";m.placeholder="আপনার দোকানের ইমেইল";p.type="password";p.placeholder="Password";
+  box.replaceChildren(card("লগইন",m,p,btn("লগইন",()=>auth.signInWithEmailAndPassword(m.value.trim(),p.value))));
+}
+let unsubs=[],bill=null,lics=[],pays=[];
+function draw(uid){
+  if(box.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
+  const on=!!(bill&&bill.on),num=el("input");num.inputMode="tel";num.placeholder="যে bKash নম্বরে টাকা নেবেন";num.value=(bill&&bill.bkash)||"";
+  const save=async next=>{
+    if(next&&!/^01\d{9}$/.test(num.value.trim())){msg.textContent="আগে ১১ সংখ্যার bKash নম্বর দিন।";return}
+    if(next&&!on){
+      if(!confirm("টাকা নেওয়া চালু করবেন? আপনার দোকান ফ্রি থাকবে। অন্য দোকান ৭ দিন পাবে।"))return;
+      await fs.doc("licenses/"+uid).set({free:true},{merge:true});
+    }
+    await fs.doc("config/billing").set({on:next,bkash:num.value.trim(),price:1500,since:next&&on?bill.since:now()});num.blur();
+  };
+  const shops=lics.map(l=>{
+    const left=Math.ceil((Math.max(ms(bill&&bill.since),ms(l.start))+7*864e5-Date.now())/864e5);
+    const state=l.free?"ফ্রি":l.paid?"কেনা ✅":!on?"চলছে":left>0?"ট্রায়াল, "+left+" দিন":"মেয়াদ শেষ";
+    const d=el("div"),r=el("div",null,"row"),ref=fs.doc("licenses/"+l.id);d.append(el("b",(l.name||l.id)+(l.id===uid?" (আপনার)":"")),el("div",(l.email||"")+" · "+state),r);
+    r.append(btn("কেনা",()=>confirm("এই দোকান কেনা হিসেবে চালু করবেন?")&&ref.set({paid:true},{merge:true})),btn("ফ্রি",()=>confirm("এই দোকান ফ্রি করবেন?")&&ref.set({free:true},{merge:true})),
+      btn("বন্ধ করুন",()=>confirm("ফ্রি/কেনা তুলে দেবেন?")&&ref.set({free:false,paid:false},{merge:true})));return d});
+  const pend=pays.filter(p=>p.status==="pending").map(p=>{const d=el("div"),r=el("div",null,"row");d.append(el("b",(p.name||p.id)+" · TrxID "+p.trx),r);
+    r.append(btn("মিলেছে, চালু করুন",async()=>{if(!confirm("bKash অ্যাপে টাকা আর TrxID মিলিয়েছেন?"))return;const b=fs.batch();b.set(fs.doc("licenses/"+p.id),{paid:true,trx:p.trx},{merge:true});b.set(fs.doc("payments/"+p.id),{status:"ok"},{merge:true});await b.commit()}),
+      btn("মেলেনি",()=>fs.doc("payments/"+p.id).set({status:"no"},{merge:true})));return d});
+  box.replaceChildren(card("টাকা নেওয়া: "+(on?"চালু":"বন্ধ"),num,btn(on?"নম্বর সেভ":"চালু করুন",()=>save(true)),...(on?[btn("বন্ধ করুন",()=>save(false))]:[])),
+    card("নতুন পেমেন্ট ("+pend.length+")",...(pend.length?pend:[el("div","কিছু নেই।")])),card("দোকান ("+shops.length+")",...shops),btn("লগআউট",()=>auth.signOut()));
+}
+auth.onAuthStateChanged(async u=>{
+  unsubs.forEach(x=>x());unsubs=[];msg.textContent="";
+  if(!u){login();return}
+  let ok=false;try{ok=(await fs.doc("admins/"+u.uid).get()).exists}catch(e){msg.textContent="পড়া গেল না: "+(e.code||e.message)+"। Rules Publish করেছেন?"}
+  if(!ok){box.replaceChildren(card("আপনি এখনো Admin নন",el("div","Firebase Console → Firestore → Start collection → নাম: admins → Document ID-তে নিচেরটা দিন → যেকোনো একটা field দিয়ে Save।"),el("code",u.uid),el("div",u.email||""),btn("আবার দেখুন",()=>location.reload()),btn("লগআউট",()=>auth.signOut())));return}
+  const err=e=>{msg.textContent="পড়া গেল না: "+(e.code||e.message)};
+  const list=q=>q.docs.map(d=>({id:d.id,...d.data()}));
+  unsubs=[fs.doc("config/billing").onSnapshot(d=>{bill=d.exists?d.data():null;draw(u.uid)},err),
+    fs.collection("licenses").onSnapshot(q=>{lics=list(q);draw(u.uid)},err),
+    fs.collection("payments").onSnapshot(q=>{pays=list(q);draw(u.uid)},err)];
+});
+</script></body></html>

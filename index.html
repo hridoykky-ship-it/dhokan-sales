@@ -3194,10 +3194,11 @@ $("oQr").onclick=async()=>{try{await document.fonts.load('700 56px "Hind Siligur
   qrPoster($("oLink").value,shop.name).toBlob(async b=>{try{await dls.save({filename:"order-qr.png",data:b})}catch(e){alert(why(e))}},"image/png")};
 /* the public copy customers see: shop details and menu only, never sales */
 let published="";
+let licUntil=0;
 function publish(){
   if(!isOwner||!menuReady||!(menuDoc||itemsReady)||shop.charge===undefined)return;
   const flags=shop.flags||{},en=shop.lang==="en",cat=c=>c.t||(c.n==="other"?(en?"Other":"অন্যান্য"):c.n),menu=current().map(c=>({n:cat(c),i:c.i.map(o=>{const f=flags[o.n]||{};return {n:o.n,p:o.p,...(f.out?{o:1}:{}),...(f.special?{s:1}:{}),...(f.new?{w:1}:{})}})})).filter(c=>c.i.length);
-  const body={name:shop.name,phone:shop.phone||"",address:shop.address||"",bkash:shop.bkash||"",areas:shop.areas||[],charge:shop.charge,min:shop.min,open:shop.open,close:shop.close,lang:shop.lang||"bn",theme:shop.theme||"navy",tagline:shop.tagline||"",foot:shop.foot||"",closed:!!shop.closed,logo:shop.logo||"",offers:(shop.offers||[]).filter(o=>o.on),menu},json=JSON.stringify(body);
+  const body={...(licUntil?{until:licUntil}:{}),name:shop.name,phone:shop.phone||"",address:shop.address||"",bkash:shop.bkash||"",areas:shop.areas||[],charge:shop.charge,min:shop.min,open:shop.open,close:shop.close,lang:shop.lang||"bn",theme:shop.theme||"navy",tagline:shop.tagline||"",foot:shop.foot||"",closed:!!shop.closed,logo:shop.logo||"",offers:(shop.offers||[]).filter(o=>o.on),menu},json=JSON.stringify(body);
   if(json===published)return;published=json;
   fs.doc("public/"+sid).set(body).catch(e=>{published="";fail(e)});
 }
@@ -3405,17 +3406,17 @@ $("mAdd").onclick=()=>{const m=$("mEmail").value.trim().toLowerCase();if(!/^[^@\
   b.commit().then(()=>{$("mEmail").value=""}).catch(()=>alert(tr("যোগ করা গেল না। এই email হয়তো অন্য দোকানে যুক্ত আছে।")))};
 
 /* backup */
-const PARTS=["sales","expenses","items","menu"];
-const SHOPKEYS=["name","address","phone","bkash","areas","charge","min","open","close","rider","lang","theme","tagline","foot","closed","offers","flags","logo","quick"];
+const PARTS=["sales","expenses","items","menu","cash"];
+const SHOPKEYS=["name","address","phone","bkash","areas","charge","min","open","close","rider","lang","theme","tagline","foot","closed","offers","flags","logo","quick","cost","stock"];
 /* full backup: settings, sales, expenses, menu and the online order log */
 async function saveBackup(prefix){
   const out={version:2,made:new Date().toISOString(),shop:(await fs.doc("shops/"+sid).get()).data()};
-  for(const c of [...PARTS,"online"]){const q=await fs.collection("shops/"+sid+"/"+c).get();out[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}
+  for(const c of [...PARTS,"online"]){let q;try{q=await fs.collection("shops/"+sid+"/"+c).get()}catch(e){if(c!=="cash")throw e;continue}out[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}
   await dls.save({filename:prefix+" "+today()+".json",data:new Blob([JSON.stringify(out)],{type:"application/json"})});
 }
 $("bkDown").onclick=async()=>{try{await saveBackup("backup")}catch(e){alert(why(e))}};
 const plain=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
-function goodShop(s){return plain(s)&&typeof s.name==="string"&&!!s.name.trim()&&["address","phone","bkash","rider"].every(k=>s[k]===undefined||typeof s[k]==="string")&&["charge","min","open","close"].every(k=>s[k]===undefined||(typeof s[k]==="number"&&s[k]>=0))&&["lang","theme","tagline","foot","logo"].every(k=>s[k]===undefined||typeof s[k]==="string")&&(s.closed===undefined||typeof s.closed==="boolean")&&(s.flags===undefined||plain(s.flags))&&(s.quick===undefined||(Array.isArray(s.quick)&&s.quick.every(n=>typeof n==="string")))&&(s.offers===undefined||(Array.isArray(s.offers)&&s.offers.every(o=>plain(o)&&typeof o.title==="string"&&typeof o.price==="number"&&Array.isArray(o.items))))&&(s.areas===undefined||(Array.isArray(s.areas)&&s.areas.every(a=>typeof a==="string")))}
+function goodShop(s){return plain(s)&&typeof s.name==="string"&&!!s.name.trim()&&["address","phone","bkash","rider"].every(k=>s[k]===undefined||typeof s[k]==="string")&&["charge","min","open","close"].every(k=>s[k]===undefined||(typeof s[k]==="number"&&s[k]>=0))&&["lang","theme","tagline","foot","logo"].every(k=>s[k]===undefined||typeof s[k]==="string")&&(s.closed===undefined||typeof s.closed==="boolean")&&(s.flags===undefined||plain(s.flags))&&(s.quick===undefined||(Array.isArray(s.quick)&&s.quick.every(n=>typeof n==="string")))&&(s.cost===undefined||plain(s.cost))&&(s.stock===undefined||Array.isArray(s.stock))&&(s.offers===undefined||(Array.isArray(s.offers)&&s.offers.every(o=>plain(o)&&typeof o.title==="string"&&typeof o.price==="number"&&Array.isArray(o.items))))&&(s.areas===undefined||(Array.isArray(s.areas)&&s.areas.every(a=>typeof a==="string")))}
 $("bkUp").onchange=async()=>{const f=$("bkUp").files[0];if(!f)return;
   try{let data;try{data=JSON.parse(await f.text())}catch(e){alert(tr("এটা ঠিক ব্যাকআপ ফাইল না।"));return}
     if(!plain(data)||PARTS.some(c=>data[c]!==undefined&&(!plain(data[c])||Object.entries(data[c]).some(([id,v])=>!id||id.includes("/")||!plain(v))))){alert(tr("ফাইলটা নষ্ট বা অন্য ধরনের। কিছু বদলানো হয়নি।"));return}
@@ -3708,5 +3709,155 @@ const baseFields=fromFields;fromFields=()=>{
 $("toCart").onclick=()=>{if(fromFields())sug.hidden=true};
 $("item").addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==$("item"))sug.hidden=true},200));
 applyLang();chips();
+
+/* ===== cash matching, due reminder, item cost, stock, trial and purchase ===== */
+(()=>{
+Object.assign(EN,{"💵 ক্যাশ মেলানো":"💵 Cash check","শুরুতে ক্যাশ ছিল":"Opening cash","হাতে গুনে পেলাম":"Cash counted","আজ ক্যাশ জমা":"Cash received","খরচ (ক্যাশ থেকে ধরা)":"Expenses (taken from cash)","থাকার কথা":"Should be in the box","মিলেছে ✅":"Matched ✅","কম আছে: ":"Short: ","বেশি আছে: ":"Over: ","সেভ":"Save","সেভ হয়েছে ✓":"Saved ✓","সেভ হয়নি। ইন্টারনেট ও Rules দেখুন।":"Not saved. Check internet and Rules.",
+"💰 আইটেমের লাভ":"💰 Item profit","আজ":"Today","৭ দিন":"7 days","এই মাস":"This month","বিক্রি":"Sales","তৈরি খরচ":"Cost of items","আইটেম লাভ (বিক্রি − তৈরি খরচ)":"Item profit (sales − item cost)","বিক্রি − লেখা খরচ":"Sales − written expenses","খরচ দেওয়া নেই এমন বিক্রি":"Sales of items with no cost set","আইটেমের তৈরি খরচ লিখুন":"Set item costs","আইটেম খুঁজুন":"Find an item","১ টার খরচ":"cost of 1",
+"📦 স্টক":"📦 Stock","অনেক বিক্রি হয়েছে। স্টক আবার লিখুন।":"Many sales since. Set the stock again.","আইটেম":"Item","কয়টা আছে":"How many","কম হলে জানাবে":"Warn below","স্টক রাখুন":"Keep stock","সরান":"Remove","বাকি আছে: ":"Left: ","⚠️ শেষের দিকে":"⚠️ Running low","কোনো আইটেমের স্টক রাখা নেই।":"No stock kept yet.","আইটেমের নাম ও সংখ্যা দিন।":"Give the item name and a number.",
+"WhatsApp তাগাদা":"WhatsApp reminder","ফ্রি ট্রায়াল বাকি ":"Free trial: ","  দিন":" days left","মেয়াদ শেষ। নতুন বিক্রি ও অনলাইন অর্ডার বন্ধ। পুরনো হিসাব দেখা ও ডাউনলোড করা যাবে।":"Your time is over. New sales and online orders are off. Old records can still be seen and downloaded.","একবার ":"Pay once ","৳ bKash করে TrxID দিন: ":" Tk by bKash and enter the TrxID: ","পাঠান":"Send","TrxID পাঠানো হয়েছে। যাচাই হলে চালু হবে।":"TrxID sent. It will turn on after checking.","TrxID মেলেনি। আবার দিন।":"TrxID did not match. Send again.","TrxID ঠিকমতো লিখুন।":"Enter a correct TrxID.","মালিককে কিনতে বলুন।":"Ask the owner to buy.","👑 Admin পেজ":"👑 Admin page"});
+const css3=el("style");css3.textContent=`
+.xt{display:flex;flex-direction:column;gap:8px}.xt .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:4px 0}
+.xt .chips3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.xt .list{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.xt .list .kv input{width:7em;flex:none}
+#lic{border:2px solid var(--accent);border-radius:16px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:8px}#lic[hidden]{display:none}
+body.expired #f{display:none}
+`;document.head.append(css3);
+const kv=(a,b)=>{const d=el("div",null,"kv");d.append(el("span",a),typeof b==="object"?b:el("b",String(b)));return d};
+const card3=title=>{const s=el("section",null,"card xt");s.append(el("h2",title));const b=el("div",null,"xt");s.append(b);return [s,b]};
+const numIn=(v,label)=>{const i=el("input");i.type="number";i.inputMode="decimal";i.min=0;i.value=v??"";i.setAttribute("aria-label",label);i.placeholder=label;return i};
+const val=i=>{const n=Number(i.value);return i.value.trim()!==""&&isFinite(n)&&n>=0?n:null};
+const path=p=>fs.doc("shops/"+sid+"/"+p);
+
+/* --- cash matching --- */
+const [cashS,cashB]=card3("💵 ক্যাশ মেলানো");pg.rep.prepend(cashS);
+let cashDay="",cashRec={};
+function cashCalc(){
+  const got_=money().cash,exp=add(expRows,x=>x.amount),open=val(cashB.querySelector("#cOpen"))??0,cnt=val(cashB.querySelector("#cCount")),want=r(open+got_-exp),out=cashB.querySelector("#cOut");
+  cashB.querySelector("#cGot").textContent=got_;cashB.querySelector("#cExp").textContent=exp;cashB.querySelector("#cWant").textContent=want;
+  const d=cnt===null?null:r(cnt-want);out.textContent=d===null?"":d===0?tr("মিলেছে ✅"):tr(d<0?"কম আছে: ":"বেশি আছে: ")+Math.abs(d)+" TK";out.style.color=d===0?"var(--ok)":"var(--due)";
+}
+function cashBuild(){
+  const o=numIn(cashRec.open,tr("শুরুতে ক্যাশ ছিল")),c=numIn(cashRec.counted,tr("হাতে গুনে পেলাম"));o.id="cOpen";c.id="cCount";o.oninput=c.oninput=cashCalc;
+  const b=id=>{const x=el("b");x.id=id;return x},out=b("cOut"),msg=el("small");
+  const save=btn(tr("সেভ"),"primary",async()=>{const day=cashDay;
+    try{cashRec={open:val(o)??0,counted:val(c),day};await path("cash/"+day).set(cashRec);msg.textContent=tr("সেভ হয়েছে ✓")}catch(e){msg.textContent=tr("সেভ হয়নি। ইন্টারনেট ও Rules দেখুন।")}});
+  cashB.replaceChildren(kv(tr("শুরুতে ক্যাশ ছিল"),o),kv(tr("আজ ক্যাশ জমা"),b("cGot")),kv(tr("খরচ (ক্যাশ থেকে ধরা)"),b("cExp")),kv(tr("থাকার কথা"),b("cWant")),kv(tr("হাতে গুনে পেলাম"),c),out,save,msg);cashCalc();
+}
+async function cashLoad(force){
+  if(!sid)return;const day=$("date").value;if(day===cashDay&&!force){if(cashB.firstChild)cashCalc();return}
+  cashDay=day;cashRec={};cashBuild();
+  try{const d=await path("cash/"+day).get();if(day===cashDay&&d.exists){cashRec=d.data();cashBuild()}}catch(e){}
+}
+
+/* --- item profit --- */
+const [proS,proB]=card3("💰 আইটেমের লাভ");cashS.after(proS);
+const pick3=el("div",null,"chips3"),out3=el("div",null,"xt"),costBox=el("details"),costSum=el("summary"),find=el("input"),costList=el("div",null,"list");
+find.type="search";costBox.append(costSum,find,costList);proB.append(pick3,out3,costBox);
+let span="today",seqP=0;
+const costs=()=>(shop&&shop.cost)||{};
+const costOf=n=>{const k=Object.keys(costs()).find(x=>same(x,n));return k===undefined?null:costs()[k]};
+async function profit(){
+  if(!db)return;const me=++seqP,to=today(),from=span==="today"?to:span==="week"?shift(to,-6):to.slice(0,8)+"01";
+  try{
+    const [a,b]=await Promise.all(["sales","expenses"].map(c=>db.collection(c).where("day",">=",from).where("day","<=",to).limit(1000).get()));if(me!==seqP)return;
+    const s=rows(a),sales=add(s,total),exp=add(rows(b),x=>x.amount);let made=0,unknown=0;
+    s.forEach(x=>lines(x).forEach(l=>{const c=costOf(l.item);if(c===null)unknown=r(unknown+l.qty*l.price);else made=r(made+c*l.qty)}));
+    out3.replaceChildren(kv(tr("বিক্রি"),sales),kv(tr("তৈরি খরচ"),made),kv(tr("আইটেম লাভ (বিক্রি − তৈরি খরচ)"),r(sales-unknown-made)),kv(tr("বিক্রি − লেখা খরচ"),r(sales-exp)),...(unknown?[kv(tr("খরচ দেওয়া নেই এমন বিক্রি"),unknown)]:[]));
+  }catch(e){out3.replaceChildren(el("small",why(e)))}
+}
+function drawPick(){pick3.replaceChildren(...[["today","আজ"],["week","৭ দিন"],["month","এই মাস"]].map(([k,t])=>{const b=btn(tr(t),k===span?"primary":"",()=>{span=k;drawPick();profit()});b.setAttribute("aria-pressed",k===span);return b}))}
+function drawCosts(){
+  costSum.textContent=tr("আইটেমের তৈরি খরচ লিখুন");find.placeholder=tr("আইটেম খুঁজুন");costBox.hidden=!isOwner;
+  if(!costBox.open||costList.contains(document.activeElement))return;
+  const q=find.value.trim().toLowerCase();
+  costList.replaceChildren(...allItems().filter(o=>o.n.toLowerCase().includes(q)).map(o=>{const i=numIn(costOf(o.n),tr("১ টার খরচ"));
+    i.onchange=async()=>{const c={...costs()};Object.keys(c).filter(k=>same(k,o.n)).forEach(k=>delete c[k]);const v=val(i);if(v!==null)c[o.n]=v;await patch({cost:c});profit()};
+    return kv(o.n+" · "+o.p,i)}));
+}
+costBox.ontoggle=drawCosts;find.oninput=drawCosts;
+
+/* --- stock: what was set, minus what was sold after that moment --- */
+const [stS,stB]=card3("📦 স্টক");proS.after(stS);
+const stForm=el("div",null,"xt"),stList=el("div",null,"xt");stB.append(stList,stForm);
+const stock=()=>(shop&&Array.isArray(shop.stock))?shop.stock:[];
+/* one live listener, reused, so redraws cost no extra reads */
+let stUnsub=null,stKey="",stSales=null;
+function drawStock(){
+  if(!db)return;const all=stock();
+  if(!all.length){if(stUnsub)stUnsub();stUnsub=null;stKey="";stList.replaceChildren(el("small",tr("কোনো আইটেমের স্টক রাখা নেই।")));return}
+  const from=Math.min(...all.map(x=>x.at)),key=sid+":"+from;
+  if(key!==stKey){if(stUnsub)stUnsub();stKey=key;stSales=null;
+    stUnsub=fs.collection("shops/"+sid+"/sales").where("ts",">=",from).orderBy("ts","desc").limit(1000)
+      .onSnapshot(q=>{stSales=rows(q);paintStock()},e=>{stKey="";stList.replaceChildren(el("small",why(e)))})}
+  paintStock();
+}
+function paintStock(){
+  if(!stSales)return;
+  stList.replaceChildren(...stock().map(x=>{let sold=0;stSales.filter(v=>v.ts>=x.at).forEach(v=>lines(v).forEach(l=>{if(same(l.item,x.n))sold+=l.qty}));
+    const left=r(x.qty-sold),low=left<=x.low,d=kv(x.n+(low?" · "+tr("⚠️ শেষের দিকে"):""),el("b",tr("বাকি আছে: ")+left));
+    if(low)d.style.color="var(--due)";if(isOwner){const del=btn("✕","",async()=>{await patch({stock:stock().filter(y=>!same(y.n,x.n))});drawStock()});del.setAttribute("aria-label",tr("সরান")+" "+x.n);d.append(del)}return d}),
+    ...(stSales.length>=1000?[el("small",tr("অনেক বিক্রি হয়েছে। স্টক আবার লিখুন।"))]:[]));
+}
+function stockForm(){
+  stForm.hidden=!isOwner;if(stForm.contains(document.activeElement))return;
+  const sel=el("select");sel.setAttribute("aria-label",tr("আইটেম"));allItems().forEach(o=>{const op=el("option",o.n);op.value=o.n;sel.append(op)});
+  const q=numIn("",tr("কয়টা আছে")),low=numIn("",tr("কম হলে জানাবে"));
+  stForm.replaceChildren(sel,q,low,btn(tr("স্টক রাখুন"),"primary",async()=>{const n=val(q);if(!sel.value||n===null){alert(tr("আইটেমের নাম ও সংখ্যা দিন।"));return}
+    document.activeElement.blur();await patch({stock:[...stock().filter(y=>!same(y.n,sel.value)),{n:sel.value,qty:n,low:val(low)??5,at:Date.now()}]});stockForm();drawStock()}));
+}
+
+/* --- due reminder on the WhatsApp of the customer --- */
+const baseCust=drawCustomers;drawCustomers=()=>{
+  baseCust();if(mode!=="due"||$("cust").querySelector(".wa"))return;
+  [...$("cust").querySelectorAll("li")].forEach(li=>{
+    const first=li.querySelector("button"),m=first&&first.textContent.match(/^(.*) · ([\d.]+) TK$/);if(!m)return;
+    const phone=(m[1].match(/01\d{9}/)||[""])[0],name=m[1].replace(phone,"").trim();
+    li.append(btn(tr("WhatsApp তাগাদা"),"wa",()=>window.open("https://wa.me/"+(phone?"88"+phone:"")+"?text="+encodeURIComponent((name?name+", ":"")+"আপনার "+m[2]+" টাকা বাকি আছে। সুবিধামতো দিয়ে দিবেন। ধন্যবাদ। — "+shop.name),"_blank")));
+  });
+};
+
+/* --- trial and purchase: silent until the admin switches billing on --- */
+const lic=el("section");lic.id="lic";lic.hidden=true;app.querySelector(".head").after(lic);
+const DAY=864e5,ms=t=>t&&t.toMillis?t.toMillis():Number(t)||0;
+let bill=null,mine=null,pay=null,unsubs=[],licSid=null,asked=false,licReady=false;
+function drawLic(){
+  let left=null,until=0;
+  if(licReady&&bill&&bill.on&&!(mine&&(mine.paid||mine.free))){
+    const end=Math.max(ms(bill.since),mine?ms(mine.start):0)+7*DAY;left=Math.ceil((end-Date.now())/DAY);until=end;
+  }
+  /* the customer page closes by itself after this moment, so nobody pays for a refused order */
+  if(licReady&&bill&&until!==licUntil){licUntil=until;publish()}
+  const over=left!==null&&left<=0;document.body.classList.toggle("expired",over);lic.hidden=left===null;
+  if(left===null||(lic.contains(document.activeElement)&&document.activeElement.tagName==="INPUT"))return;
+  lic.replaceChildren(el("b",over?tr("মেয়াদ শেষ। নতুন বিক্রি ও অনলাইন অর্ডার বন্ধ। পুরনো হিসাব দেখা ও ডাউনলোড করা যাবে।"):tr("ফ্রি ট্রায়াল বাকি ")+left+tr("  দিন")));
+  if(!isOwner){lic.append(el("small",tr("মালিককে কিনতে বলুন।")));return}
+  if(pay&&pay.status==="pending"){lic.append(el("small",tr("TrxID পাঠানো হয়েছে। যাচাই হলে চালু হবে।")));return}
+  const i=el("input"),msg=el("small",pay&&pay.status==="no"?tr("TrxID মেলেনি। আবার দিন।"):"");i.maxLength=30;i.placeholder="TrxID";i.setAttribute("aria-label","TrxID");
+  lic.append(el("span",tr("একবার ")+(bill.price||1500)+tr("৳ bKash করে TrxID দিন: ")+(bill.bkash||"")),i,btn(tr("পাঠান"),"primary",async()=>{
+    const trx=i.value.trim().toUpperCase();if(!/^[A-Z0-9]{8,30}$/.test(trx)){msg.textContent=tr("TrxID ঠিকমতো লিখুন।");return}
+    try{await fs.doc("payments/"+sid).set({trx,at:firebase.firestore.FieldValue.serverTimestamp(),name:String(shop.name).slice(0,80),status:"pending"});document.activeElement.blur();pay={status:"pending"};drawLic()}catch(e){msg.textContent=why(e)}}),msg);
+}
+function watch(){
+  unsubs.forEach(u=>u&&u());unsubs=[];bill=mine=pay=null;asked=false;licReady=false;licUntil=0;licSid=sid;
+  const sub_=(p,fn)=>{try{unsubs.push(fs.doc(p).onSnapshot({includeMetadataChanges:true},d=>{fn(d);drawLic()},()=>{}))}catch(e){}};
+  sub_("config/billing",d=>{bill=d.exists?d.data():null});
+  sub_("licenses/"+sid,d=>{mine=d.exists?d.data({serverTimestamps:"estimate"}):null;if(d.exists||!(d.metadata&&d.metadata.fromCache))licReady=true;
+    if(!d.exists&&isOwner&&!asked&&!(d.metadata&&d.metadata.fromCache)){asked=true;fs.doc("licenses/"+sid).set({start:firebase.firestore.FieldValue.serverTimestamp(),name:String(shop.name).slice(0,80),email:String(firebase.auth().currentUser.email||"")}).catch(()=>{})}});
+  if(isOwner)sub_("payments/"+sid,d=>{pay=d.exists?d.data():null});
+}
+setInterval(()=>{if(licSid)drawLic()},3600000);
+
+const admin=el("a",tr("👑 Admin পেজ"));admin.href="admin.html";admin.hidden=true;pg.set.append(admin);
+
+function refreshAll(){if(!sid)return;cashLoad(true);drawPick();profit();drawCosts();stockForm();drawStock()}
+const baseLogo=drawLogo;drawLogo=()=>{baseLogo();if(!sid||!shop)return;
+  if(sid!==licSid){cashDay="";watch();fs.doc("admins/"+firebase.auth().currentUser.uid).get().then(d=>{admin.hidden=!d.exists}).catch(()=>{})}
+  drawCosts();drawStock()};
+const baseDay2=drawDay;drawDay=()=>{baseDay2();cashLoad()};
+const baseGo=go;go=id=>{baseGo(id);if(id==="rep")refreshAll()};
+[...$("tabs").children].forEach(b=>b.onclick=()=>go(b.dataset.go));
+const baseLang=setLang;setLang=l=>{baseLang(l);admin.textContent=tr("👑 Admin পেজ");[cashS,proS,stS].forEach((s,i)=>s.firstChild.textContent=tr(["💵 ক্যাশ মেলানো","💰 আইটেমের লাভ","📦 স্টক"][i]));refreshAll();drawLic()};
+})();
 </script>
 </body></html>
